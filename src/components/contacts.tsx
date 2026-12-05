@@ -70,8 +70,6 @@ function MyContacts() {
         >
           <span className="contacts-email">
             <span className="contacts-email-part">{EMAIL_USER}</span>
-            <br className="contacts-email-break" />
-            <span className="contacts-email-part">@{EMAIL_DOMAIN}</span>
           </span>
         </button>
         <div className={`contacts-copy-hint ${copied ? "copied" : ""}`}>
