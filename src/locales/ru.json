@@ -3,7 +3,10 @@
     "projects": "ПРОЕКТЫ",
     "about": "ОБО МНЕ",
     "contacts": "КОНТАКТЫ",
-    "github": "GITHUB"
+    "github": "GITHUB",
+    "menu": "меню",
+    "close": "закрыть",
+    "home": "главная"
   },
   "welcome": {
     "name": "АРТЕМ",
@@ -12,7 +15,10 @@
     "city": "Новосибирск",
     "hero_line_1": "SOFTWARE",
     "hero_line_2": "ENGINEER",
-    "scroll": "scroll"
+    "scroll": "scroll",
+    "drag": "потяни",
+    "prev": "предыдущий слайд",
+    "next": "следующий слайд"
   },
   "about": {
     "title": "Обо мне",
@@ -280,7 +286,7 @@
     "noscript": "Вам необходимо включить JavaScript для работы этого приложения."
   },
   "footer": {
-    "tagline": "Семёнов Артём - разработчик, фрилансер и исследователь безопасности.",
+    "tagline": "Семёнов Артём - software engineer, фрилансер",
     "menu": "Меню",
     "socials": "Соцсети",
     "rights": "Все права защищены"

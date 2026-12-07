@@ -1,81 +1,81 @@
 import { useRef, useEffect } from "react";
 import { useTranslate } from "../context/I18nContext";
 import { useReducedMotion } from "../hooks/useReducedMotion";
+import VoxelHero from "./voxelHero";
 import gsap from "gsap";
 
 function Hero() {
   const { t, locale } = useTranslate();
   const heroRef = useRef<HTMLElement>(null);
-  const mediaRef = useRef<HTMLImageElement>(null);
   const reduce = useReducedMotion();
+
+  const scrollToProjects = () => {
+    const el = document.getElementById("projects");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
 
   useEffect(() => {
     const hero = heroRef.current;
-    const media = mediaRef.current;
     if (!hero) return;
 
-    const card = hero.querySelector<HTMLElement>(".hero-card");
-    const lines = Array.from(
-      hero.querySelectorAll<HTMLElement>(".hero-line-inner"),
+    const title = Array.from(
+      hero.querySelectorAll<HTMLElement>(".hero-title-inner"),
+    );
+    const fades = Array.from(
+      hero.querySelectorAll<HTMLElement>("[data-hero-fade]"),
     );
 
     if (reduce) {
-      gsap.set([card, media, ...lines], { clearProps: "all" });
+      gsap.set([...title, ...fades], {
+        clearProps: "all",
+      });
       return;
     }
 
-    const tl = gsap.timeline();
-
-    if (card) {
-      gsap.set(card, { scale: 0, transformOrigin: "50% 100%" });
-      tl.to(card, { scale: 1, duration: 1.4, ease: "power4.inOut" }, 0);
-    }
-
-    if (media) {
-      gsap.set(media, { scale: 2.2 });
-      tl.to(media, { scale: 1, duration: 2.8, ease: "power2.out" }, 0);
-    }
+    const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
 
     tl.fromTo(
-      lines,
-      { yPercent: 120, rotateZ: 16 },
-      {
-        yPercent: 0,
-        rotateZ: 0,
-        duration: 1.2,
-        ease: "power4.out",
-        stagger: 0.16,
-      },
+      title,
+      { yPercent: 115 },
+      { yPercent: 0, duration: 1.1, stagger: 0.08 },
+      0.1,
+    ).fromTo(
+      fades,
+      { y: 24, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.8, stagger: 0.08 },
       0.35,
     );
 
     return () => {
       tl.kill();
-      gsap.set([card, media, ...lines], { clearProps: "all" });
+      gsap.set([...title, ...fades], {
+        clearProps: "all",
+      });
     };
   }, [locale, reduce]);
 
   return (
-    <section ref={heroRef} className="hero" aria-label="Software Engineer">
-      <div className="hero-card">
-        <div className="hero-media">
-          <img
-            ref={mediaRef}
-            src="/bg_3.gif"
-            alt=""
-            fetchPriority="high"
-            decoding="async"
-          />
-        </div>
-        <div className="hero-scrim" />
-        <h1 className="hero-caption">
-          {[t("welcome.hero_line_1"), t("welcome.hero_line_2")].map((line) => (
-            <span key={line} className="hero-line">
-              <span className="hero-line-inner">{line}</span>
-            </span>
-          ))}
+    <section ref={heroRef} className="hero" aria-label="Nighty3098">
+      <div className="hero-copy">
+        <h1 className="hero-title">
+          <span className="hero-title-line">
+            <span className="hero-title-inner">Nighty3098</span>
+          </span>
         </h1>
+
+        <p className="hero-sub" data-hero-fade>
+          {t("footer.tagline")}
+        </p>
+
+        <button className="hero-cta" onClick={scrollToProjects} data-hero-fade>
+          <span>{t("nav.projects")}</span>
+          <span className="hero-cta-arrow" aria-hidden="true">
+            →
+          </span>
+        </button>
       </div>
+
+      <VoxelHero />
     </section>
   );
 }

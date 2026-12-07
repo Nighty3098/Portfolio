@@ -11,11 +11,19 @@ interface SEOProps {
 const SITE_URL = "https://nighty3098.vercel.app";
 const DEFAULT_OG_IMAGE = "/og.png";
 
-function Seo({ title, description, path = "/", ogImage = DEFAULT_OG_IMAGE }: Readonly<SEOProps>) {
+function Seo({
+  title,
+  description,
+  path = "/",
+  ogImage = DEFAULT_OG_IMAGE,
+}: Readonly<SEOProps>) {
   const { t, locale } = useTranslate();
   const pageTitle = title ?? t("html.title");
   const pageDesc = description ?? t("html.description");
-  const fullTitle = pageTitle === t("html.title") ? pageTitle : `${pageTitle} | ${t("html.title")}`;
+  const fullTitle =
+    pageTitle === t("html.title")
+      ? pageTitle
+      : `${pageTitle} | ${t("html.title")}`;
   const url = `${SITE_URL}${path}`;
   const image = ogImage.startsWith("http") ? ogImage : `${SITE_URL}${ogImage}`;
   const lang = locale === "ru" ? "ru" : "en";
@@ -23,15 +31,12 @@ function Seo({ title, description, path = "/", ogImage = DEFAULT_OG_IMAGE }: Rea
   const personJsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: "Artem",
-    givenName: "Artem",
+    name: "Artyom",
+    givenName: "Artyom",
     alternateName: "Nighty3098",
     jobTitle: "Developer & Security Researcher",
     url: SITE_URL,
-    sameAs: [
-      "https://github.com/Nighty3098",
-      "https://t.me/nighty3098",
-    ],
+    sameAs: ["https://github.com/Nighty3098", "https://t.me/nighty3098"],
   };
 
   const websiteJsonLd = {
@@ -49,7 +54,7 @@ function Seo({ title, description, path = "/", ogImage = DEFAULT_OG_IMAGE }: Rea
       <html lang={lang} />
       <title>{fullTitle}</title>
       <meta name="description" content={pageDesc} />
-      <meta name="author" content="Artem (Nighty3098)" />
+      <meta name="author" content="Artyom (Nighty3098)" />
       <link rel="canonical" href={url} />
 
       <meta property="og:type" content="website" />

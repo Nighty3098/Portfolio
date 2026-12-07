@@ -1,6 +1,6 @@
 # Nighty3098 Portfolio
 
-Personal portfolio website for S.Artem (Nighty3098), built with React and TypeScript.
+Personal portfolio website for S.Artyom (Nighty3098), built with React and TypeScript.
 
 ## About the project
 

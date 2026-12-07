@@ -1,34 +1,39 @@
 import { useState, useRef, useEffect } from "react";
+import type { CSSProperties } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslate } from "../context/I18nContext";
-import ThemeToggle from "./themeToggle";
-import gsap from "gsap";
+import { useTheme } from "../context/ThemeContext";
 
-const navLinks = [
+const RESUME_URL =
+  "https://docs.google.com/document/d/1F56DLD5cfGlKVzTzlpU5TD-zoJlGTi2LhfMb9mejHe8/edit?usp=sharing";
+
+type NavLink = {
+  key: string;
+  section?: string;
+  href?: string;
+  external?: boolean;
+};
+
+const navLinks: NavLink[] = [
   { key: "nav.projects", section: "projects" },
   { key: "nav.about", section: "about-me" },
   { key: "nav.contacts", section: "my-contacts" },
-  {
-    key: "about.resume",
-    href: "https://docs.google.com/document/d/1F56DLD5cfGlKVzTzlpU5TD-zoJlGTi2LhfMb9mejHe8/edit?usp=sharing",
-    external: true,
-  },
+  { key: "about.resume", href: RESUME_URL, external: true },
+];
+
+const socials = [
+  { name: "telegram", href: "https://t.me/Nighty3098" },
+  { name: "github", href: "https://github.com/Nighty3098" },
 ];
 
 function Header() {
   const { t, locale, setLocale } = useTranslate();
+  const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
+  const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const islandRef = useRef<HTMLDivElement>(null);
   const isHome = pathname === "/";
-
-  const goSection = (id: string) => {
-    setIsMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) element.scrollIntoView({ behavior: "smooth" });
-  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -38,140 +43,165 @@ function Header() {
   }, []);
 
   useEffect(() => {
-    if (!isMenuOpen) return;
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsMenuOpen(false);
+    if (!isOpen) return;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (islandRef.current && !islandRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
     };
-    window.addEventListener("keydown", handleEsc);
-    return () => window.removeEventListener("keydown", handleEsc);
-  }, [isMenuOpen]);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
 
-  useEffect(() => {
-    const menu = menuRef.current;
-    if (!menu) return;
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen]);
 
-    const items = menu.querySelectorAll<HTMLElement>(".menu-nav-item");
-    const bg = menu.querySelector<HTMLElement>(".menu-overlay-bg");
-
-    if (isMenuOpen) {
-      const tl = gsap.timeline();
-      tl.set(menu, { display: "flex" });
-      tl.fromTo(
-        bg,
-        { clipPath: "inset(0% 0% 100% 0%)" },
-        { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "power3.inOut" },
-      );
-      tl.fromTo(
-        items,
-        { yPercent: 120, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.5, stagger: 0.06, ease: "power3.out" },
-        "-=0.2",
-      );
-    } else {
-      const tl = gsap.timeline();
-      tl.to(items, { yPercent: 40, opacity: 0, duration: 0.2, ease: "power2.in" });
-      tl.to(
-        bg,
-        { clipPath: "inset(0% 0% 100% 0%)", duration: 0.4, ease: "power3.inOut" },
-        "-=0.05",
-      );
-      tl.set(menu, { display: "none" });
+  const goSection = (id: string) => {
+    setIsOpen(false);
+    if (!isHome) {
+      window.location.assign(`#/?goto=${id}`);
+      return;
     }
-  }, [isMenuOpen]);
+    const element = document.getElementById(id);
+    if (element) element.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const goTop = () => {
+    setIsOpen(false);
+    const lenis = (
+      window as unknown as {
+        __lenis?: { scrollTo: (target: number) => void };
+      }
+    ).__lenis;
+    if (lenis) lenis.scrollTo(0);
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
-    <>
-      <header ref={headerRef} className={`header ${scrolled ? "scrolled" : ""}`}>
-        <div className="header-inner">
-          <nav className="header-nav">
-            {navLinks.map((link) =>
-              link.external ? (
-                <a
-                  key={link.key}
-                  className="nav-link"
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t(link.key)}
-                </a>
-              ) : (
-                <button
-                  key={link.key}
-                  className="nav-link"
-                  onClick={() =>
-                    isHome ? goSection(link.section!) : window.location.assign(`#/?goto=${link.section}`)
-                  }
-                >
-                  {t(link.key)}
-                </button>
-              ),
-            )}
-          </nav>
-
-          <div className="header-actions">
-            <button
-              className="ctrl-btn active"
-              onClick={() => setLocale(locale === "en" ? "ru" : "en")}
-              aria-label="Switch language"
-            >
-              {locale === "en" ? "EN" : "RU"}
-            </button>
-            <ThemeToggle />
-          </div>
-
-          <button
-            className={`header-menu-btn ${isMenuOpen ? "is-active" : ""}`}
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle menu"
-          >
-            <span className="menu-bar" />
-            <span className="menu-bar" />
-          </button>
-        </div>
-      </header>
-
+    <header className={`di-header ${scrolled ? "is-scrolled" : ""}`}>
       <div
-        ref={menuRef}
-        className="menu-overlay"
-        style={{ display: "none" }}
-        data-lenis-prevent
-        onClick={(e) => {
-          const target = e.target as HTMLElement;
-          if (target === e.currentTarget || target.classList.contains("menu-overlay-bg")) {
-            setIsMenuOpen(false);
-          }
-        }}
+        ref={islandRef}
+        className={`di-island ${isOpen ? "is-open" : ""}`}
       >
-        <div className="menu-overlay-bg" />
-        <nav className="menu-overlay-content">
-          <div className="menu-nav">
-            {navLinks.map((link) =>
-              link.external ? (
-                <a
-                  key={link.key}
-                  className="menu-nav-item"
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {t(link.key)}
-                </a>
-              ) : (
-                <button
-                  key={link.key}
-                  className="menu-nav-item"
-                  onClick={() => goSection(link.section!)}
-                >
-                  {t(link.key)}
-                </button>
-              ),
-            )}
+        <div className="di-summary">
+          <button
+            type="button"
+            className="di-bar di-bar-closed"
+            onClick={() => setIsOpen(true)}
+            aria-expanded={isOpen}
+            aria-controls="di-panel"
+          >
+            <span className="di-mark" aria-hidden="true">
+              [ ]
+            </span>
+            <span className="di-bar-word">{t("nav.menu")}</span>
+          </button>
+
+          <div className="di-bar di-bar-open">
+            <a
+              className="di-greet"
+              href="mailto:night3098games@gmail.com"
+              onClick={() => setIsOpen(false)}
+            >
+              <span className="di-dot" aria-hidden="true" />
+              {t("contacts.say_hello")}
+            </a>
+            <button
+              type="button"
+              className="di-close"
+              onClick={() => setIsOpen(false)}
+            >
+              {t("nav.close")}
+            </button>
           </div>
-        </nav>
+        </div>
+
+        <div className="di-panel" id="di-panel">
+          <div className="di-panel-clip">
+            <div className="di-panel-inner">
+              <nav className="di-nav" aria-label={t("footer.menu")}>
+                {navLinks.map((link, i) =>
+                  link.external ? (
+                    <a
+                      key={link.key}
+                      className="di-nav-item"
+                      style={{ ["--i" as string]: i } as CSSProperties}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <span>{t(link.key)}</span>
+                      <span className="di-nav-arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </a>
+                  ) : (
+                    <button
+                      key={link.key}
+                      type="button"
+                      className="di-nav-item"
+                      style={{ ["--i" as string]: i } as CSSProperties}
+                      onClick={() => goSection(link.section!)}
+                    >
+                      <span>{t(link.key)}</span>
+                    </button>
+                  ),
+                )}
+              </nav>
+
+              <div className="di-foot">
+                <button
+                  type="button"
+                  className="di-mark di-mark-btn"
+                  onClick={goTop}
+                  aria-label={t("nav.home")}
+                >
+                  [ ]
+                </button>
+
+                <div className="di-foot-right">
+                  {socials.map((social) => (
+                    <a
+                      key={social.name}
+                      className="di-foot-link"
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {social.name}
+                    </a>
+                  ))}
+                  <span className="di-divider" aria-hidden="true" />
+                  <button
+                    type="button"
+                    className="di-foot-link"
+                    onClick={() => setLocale(locale === "en" ? "ru" : "en")}
+                    aria-label="Switch language"
+                  >
+                    {locale}
+                  </button>
+                  <button
+                    type="button"
+                    className="di-foot-link"
+                    onClick={toggleTheme}
+                    aria-label="Switch between dark and light mode"
+                  >
+                    {theme === "dark" ? "night" : "day"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </>
+    </header>
   );
 }
 

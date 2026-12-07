@@ -3,16 +3,22 @@
     "projects": "PROJECTS",
     "about": "ABOUT",
     "contacts": "CONTACTS",
-    "github": "GITHUB"
+    "github": "GITHUB",
+    "menu": "menu",
+    "close": "close",
+    "home": "home"
   },
   "welcome": {
-    "name": "ARTEM",
+    "name": "ARTYOM",
     "whoami": "DEVELOPER | FREELANCER",
     "tagline": "YOU HAVE A PROBLEM - WE HAVE A SOLUTION",
     "city": "Novosibirsk",
     "hero_line_1": "SOFTWARE",
     "hero_line_2": "ENGINEER",
-    "scroll": "scroll"
+    "scroll": "scroll",
+    "drag": "drag to turn",
+    "prev": "previous slide",
+    "next": "next slide"
   },
   "about": {
     "title": "About me",
@@ -20,7 +26,7 @@
     "title_suffix": "me",
     "resume": "RESUME",
     "contact_me": "Contact me",
-    "p1": "Hello! I am Artem.",
+    "p1": "Hello! I am Artyom.",
     "p2": "I studied for 5 years at the SAIKT Programming Academy, and now I am studying at SibSUTI in Novosibirsk at the Faculty of 'Network Data Transmission Technologies'.",
     "p3": "Stack: Python / C++ / TypeScript / React / QT / Docker / PostgreSQL.",
     "p4": "I build services that help solve my clients problems.",
@@ -206,7 +212,7 @@
       },
       {
         "name": "Andrey Andreevich",
-        "text": "We developed the Telegram bot quite quickly and in constant contact with Artem. Artem did the development, of course – I only helped and assisted with testing. Essentially, we started working around 8 AM and by 12 PM everything was finished, which is very, very good (the bot was tested and deployed on my server). I recommend Artem as a responsible person who quickly handles the assigned task."
+        "text": "We developed the Telegram bot quite quickly and in constant contact with Artyom. Artyom did the development, of course – I only helped and assisted with testing. Essentially, we started working around 8 AM and by 12 PM everything was finished, which is very, very good (the bot was tested and deployed on my server). I recommend Artyom as a responsible person who quickly handles the assigned task."
       },
       {
         "name": "alik7107",
@@ -280,7 +286,7 @@
     "noscript": "You need to enable JavaScript to run this app."
   },
   "footer": {
-    "tagline": "Semyonov Artem — developer, freelancer & security researcher.",
+    "tagline": "Semyonov Artyom - software engineer, freelancer",
     "menu": "Menu",
     "socials": "Socials",
     "rights": "All rights reserved"
