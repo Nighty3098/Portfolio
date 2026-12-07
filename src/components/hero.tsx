@@ -22,7 +22,7 @@ function Hero() {
       hero.querySelectorAll<HTMLElement>(".hero-title-inner"),
     );
     const fades = Array.from(
-      hero.querySelectorAll<HTMLElement>("[data-hero-fade]"),
+      hero.querySelectorAll<HTMLElement>("[data-hero-fade], .voxel-hero"),
     );
 
     if (reduce) {
@@ -53,6 +53,35 @@ function Hero() {
       });
     };
   }, [locale, reduce]);
+
+  // при скролле копия уезжает вверх и растворяется вместе с улётом 3D-модели
+  useEffect(() => {
+    const hero = heroRef.current;
+    const copy = hero?.querySelector<HTMLElement>(".hero-copy");
+    if (!hero || !copy || reduce) return;
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const span = Math.max(1, window.innerHeight * 0.7);
+      const p = Math.min(1, Math.max(0, window.scrollY / span));
+      copy.style.opacity = String(1 - p);
+      copy.style.transform = `translateY(${-p * 70}px)`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    update();
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+      copy.style.opacity = "";
+      copy.style.transform = "";
+    };
+  }, [reduce]);
 
   return (
     <section ref={heroRef} className="hero" aria-label="Nighty3098">

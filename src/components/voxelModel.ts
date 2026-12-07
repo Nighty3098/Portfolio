@@ -10,7 +10,16 @@ export interface Voxel {
   alt?: number; // цвет при моргании (только для глаз)
 }
 
-export type Model = Record<"body" | "head" | "eyes" | "pupils" | "glow", Voxel[]>;
+export type Model = Record<
+  "body" | "head" | "eyes" | "pupils" | "arm" | "armL" | "legs" | "laptop" | "glow",
+  Voxel[]
+>;
+
+/** Плечо, вокруг которого вращается правая рука. */
+export const ARM_PIVOT = { x: 4, y: 8, z: 0 };
+
+/** Шарнир ног: вращаются вокруг него при взлёте. */
+export const LEG_PIVOT = { x: -0.5, y: 2, z: 3.5 };
 
 /** Шея: вокруг этой точки поворачивается голова. */
 export const PIVOT = { x: -0.5, y: 9, z: 0 };
@@ -157,23 +166,27 @@ export function buildModel(): Model {
   const h = part(); // голова
   const e = part(); // глаза (моргают)
   const p = part(); // радужка и зрачок (следят за курсором)
+  const a = part(); // правая рука (машет)
+  const al = part(); // левая рука (поднимается при взлёте)
+  const lg = part(); // ноги (распрямляются при взлёте)
+  const l = part(); // ноутбук
   const g = part(); // светящиеся пиксели
 
   // ── Ноги и кеды ─────────────────────────────────────────────
   // таз в штанах (сидит на полу), из него бёдра идут вперёд
   b.box(-4, 0, -3, 3, 2, 3, C.pants);
   b.box(-4, 2, -3, 3, 2, 3, C.pantsLight);
-  b.sbox(-4, 0, 4, -2, 2, 6, C.pants);
-  b.sbox(-4, 2, 4, -2, 2, 6, C.pantsLight);
+  lg.sbox(-4, 0, 4, -2, 2, 6, C.pants);
+  lg.sbox(-4, 2, 4, -2, 2, 6, C.pantsLight);
   // кеды: стопа стоит «столбом» (носок вверх, пятка на полу),
   // подошва — плоская пластина, смотрит на зрителя
-  b.sbox(-5, 0, 7, -2, 4, 9, C.shoe);
-  b.sbox(-5, 4, 7, -2, 4, 9, C.shoeCap);
-  b.sbox(-5, 2, 7, -5, 2, 9, C.accent);
-  b.sbox(-2, 2, 7, -2, 2, 9, C.accent);
-  b.sbox(-5, 0, 10, -2, 4, 10, C.sole);
-  b.sbox(-4, 3, 10, -3, 3, 10, C.tread);
-  b.sbox(-4, 2, 10, -3, 2, 10, C.tread);
+  lg.sbox(-5, 0, 7, -2, 4, 9, C.shoe);
+  lg.sbox(-5, 4, 7, -2, 4, 9, C.shoeCap);
+  lg.sbox(-5, 2, 7, -5, 2, 9, C.accent);
+  lg.sbox(-2, 2, 7, -2, 2, 9, C.accent);
+  lg.sbox(-5, 0, 10, -2, 4, 10, C.sole);
+  lg.sbox(-4, 3, 10, -3, 3, 10, C.tread);
+  lg.sbox(-4, 2, 10, -3, 2, 10, C.tread);
 
   // ── Торс, карман, капюшон, шнурки ───────────────────────────
   // худи лежит поверх таза; подол-резинка чуть нависает спереди
@@ -182,25 +195,29 @@ export function buildModel(): Model {
   b.box(-3, 3, -5, 2, 8, -4, C.hoodDark);
   b.sbox(-2, 5, 3, -2, 7, 3, C.string);
 
-  // ── Руки: рукава, манжеты, ладони на полу ───────────────────
-  b.sbox(-6, 3, -1, -5, 8, 1, C.hood);
-  b.sbox(-6, 2, -1, -5, 2, 1, C.hoodDark);
-  b.sbox(-6, 0, -1, -5, 1, 1, C.skin);
+  // ── Руки: правая машет, левая поднимается при взлёте ────────
+  a.box(4, 3, -1, 5, 8, 1, C.hood);
+  a.box(4, 2, -1, 5, 2, 1, C.hoodDark);
+  a.box(4, 0, -1, 5, 1, 1, C.skin);
+  al.box(-6, 3, -1, -5, 8, 1, C.hood);
+  al.box(-6, 2, -1, -5, 2, 1, C.hoodDark);
+  al.box(-6, 0, -1, -5, 1, 1, C.skin);
 
   // ── Ноутбук справа ─────────────────────────────────────────
-  b.box(7, 0, 1, 13, 0, 6, C.lap);
+  l.box(7, 0, 3, 13, 0, 8, C.lap);
   for (let x = 8; x <= 12; x++)
-    for (let z = 3; z <= 5; z++) if ((x + z) % 2 === 0) b.set(x, 0, z, C.lapKey);
-  b.box(7, 1, 1, 13, 6, 2, C.lap);
-  // экран утоплен: рамка на z=2, стекло на z=1, символы светятся
+    for (let z = 5; z <= 7; z++) if ((x + z) % 2 === 0) l.set(x, 0, z, C.lapKey);
+  l.box(7, 1, 3, 13, 6, 4, C.lap);
+  l.box(7, 1, 2, 13, 6, 2, C.lap); // задняя крышка экрана, чтобы не просвечивал
+  // экран утоплен: рамка на z=4, стекло на z=3, символы светятся
   const screen = ["C.GG.", ".C...", "C.G..", "..CC."]; // сверху вниз: y = 5..2
   screen.forEach((row, r) =>
     Array.from(row).forEach((ch, i) => {
       const x = 8 + i;
       const y = 5 - r;
-      b.del(x, y, 2);
-      if (ch === ".") b.set(x, y, 1, C.glass);
-      else g.set(x, y, 1, ch === "C" ? C.cyan : C.green);
+      l.del(x, y, 4);
+      if (ch === ".") l.set(x, y, 3, C.glass);
+      else g.set(x, y, 3, ch === "C" ? C.cyan : C.green);
     }),
   );
 
@@ -251,6 +268,10 @@ export function buildModel(): Model {
     head: lift(h.list()),
     eyes: lift(e.list()),
     pupils: lift(p.list()),
+    arm: a.list(),
+    armL: al.list(),
+    legs: lg.list(),
+    laptop: l.list(),
     glow: g.list(),
   };
 }

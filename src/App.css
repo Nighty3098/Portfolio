@@ -641,7 +641,7 @@ img {
 
 .hero-sub {
   max-width: 44ch;
-  margin-top: clamp(16px, 2.5vh, 28px);
+  margin-top: clamp(32px, 5vh, 56px);
   font-family: var(--font-body);
   font-size: clamp(0.78rem, 1.05vw, 0.95rem);
   line-height: 1.6;
@@ -692,7 +692,14 @@ img {
   margin-top: clamp(12px, 3vh, 36px);
   flex: 1 1 0;
   min-height: clamp(260px, 42vh, 460px);
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.voxel-hero:active {
+  cursor: grabbing;
 }
 
 .voxel-hero canvas {
