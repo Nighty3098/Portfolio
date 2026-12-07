@@ -23,6 +23,7 @@ type Category = (typeof categories)[number];
 function AllProjects() {
   const { t, tt, locale } = useTranslate();
   const headRef = useRef<HTMLDivElement>(null);
+  const filtersRef = useRef<HTMLDivElement>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCategory = searchParams.get("category") || "all";
   const [activeCategory, setActiveCategory] = useState<Category>(
@@ -31,7 +32,8 @@ function AllProjects() {
       : "all",
   );
 
-  useSectionReveal(headRef, [locale, activeCategory]);
+  useSectionReveal(headRef, [locale]);
+  useSectionReveal(filtersRef, [locale]);
 
   const catLabels = tt("projects.categories") as Record<string, string>;
 
@@ -63,7 +65,7 @@ function AllProjects() {
         <Header />
 
         <div ref={headRef} className="page-head">
-          <div>
+          <div data-reveal="fade-up">
             <h1 className="section-title">
               <img
                 src="code.webp"
@@ -80,7 +82,7 @@ function AllProjects() {
           </div>
         </div>
 
-        <div className="category-filters">
+        <div className="category-filters" ref={filtersRef} data-reveal="children">
           {categories.map((cat) => (
             <button
               key={cat}

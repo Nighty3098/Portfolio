@@ -47,7 +47,7 @@ function MyContacts() {
 
   return (
     <div id="my-contacts" ref={ref} className="contacts" key={locale}>
-      <div className="section-head">
+      <div className="section-head" data-reveal="fade-up">
         <h2 className="section-title">
           {t("contacts.title_prefix")}
           <img
@@ -62,7 +62,7 @@ function MyContacts() {
         </h2>
       </div>
 
-      <div className="contacts-email-wrap">
+      <div className="contacts-email-wrap" data-reveal="scale">
         <button
           className="contacts-email-link"
           onClick={copyEmail}
@@ -80,7 +80,7 @@ function MyContacts() {
         </div>
       </div>
 
-      <div className="contacts-socials">
+      <div className="contacts-socials" data-reveal="children">
         {socials.map((s) => (
           <a
             key={s.name}

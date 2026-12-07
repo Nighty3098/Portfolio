@@ -361,7 +361,7 @@ function Projects() {
         className="projects-section"
         key={locale}
       >
-        <div className="section-head">
+        <div className="section-head" data-reveal="fade-up">
           <h2 className="section-title">
             <img
               src="code.webp"
@@ -375,7 +375,7 @@ function Projects() {
         </div>
 
         <div className="projects-track-wrap" ref={wrapRef}>
-          <div className="projects-track" ref={trackRef}>
+          <div className="projects-track" ref={trackRef} data-reveal="children">
             {all.map((p) => (
               <ProjectCard
                 key={p.id}
@@ -395,7 +395,7 @@ function Projects() {
           </div>
         </div>
 
-        <div className="projects-more">
+        <div className="projects-more" data-reveal="fade-up">
           <Link to="/all-projects" className="btn btn-line">
             <SwapLabel text={t("projects.all")} />
           </Link>
