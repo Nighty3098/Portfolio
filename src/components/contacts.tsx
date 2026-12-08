@@ -5,7 +5,7 @@ import { useSectionReveal } from "../hooks/useSectionReveal";
 import SwapLabel from "./swapLabel";
 
 const EMAIL = "night3098games@gmail.com";
-const [EMAIL_USER, EMAIL_DOMAIN] = EMAIL.split("@");
+const [EMAIL_USER] = EMAIL.split("@");
 
 const socials = [
   { name: "Telegram", link: "https://t.me/Nighty3098" },
