@@ -49,7 +49,7 @@ function MyContacts() {
     <div id="my-contacts" ref={ref} className="contacts" key={locale}>
       <div className="section-head" data-reveal="fade-up">
         <h2 className="section-title">
-          {t("contacts.title_prefix")}
+          {t("contacts.title_prefix")}{" "}
           <img
             src="me_2.webp"
             alt="me"
@@ -57,7 +57,7 @@ function MyContacts() {
             style={{ ["--tilt" as string]: tilt } as CSSProperties}
             loading="lazy"
             decoding="async"
-          />
+          />{" "}
           {t("contacts.title_suffix")}
         </h2>
       </div>

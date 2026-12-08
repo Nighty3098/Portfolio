@@ -302,7 +302,7 @@ function Projects() {
 
     const mm = gsap.matchMedia();
 
-    mm.add("(min-width: 768px)", () => {
+    mm.add("(min-width: 1060px)", () => {
       const section = ref.current;
       if (!section) return;
 
