@@ -60,8 +60,6 @@ export default function VoxelHero() {
     const flat = new THREE.MeshBasicMaterial();
 
     const makeMesh = (list: Voxel[], mat: THREE.Material, shaded: boolean) => {
-      // отсекаем только воксели, скрытые внутри этой же части: части
-      // двигаются независимо, и чужие соседи не должны оставлять дыры
       const own = new Set<number>();
       list.forEach((v) => own.add(key(v.x, v.y, v.z)));
       const visible = (v: Voxel) =>
@@ -92,16 +90,13 @@ export default function VoxelHero() {
     const laptop = makeMesh(model.laptop, lit, true);
     const glow = makeMesh(model.glow, flat, false);
 
-    // голова вращается вокруг «шеи»
     const headG = new THREE.Group();
     headG.position.set(PIVOT.x, PIVOT.y, PIVOT.z);
     [headMesh.mesh, eyes.mesh].forEach((m) => {
       m.position.set(-PIVOT.x, -PIVOT.y, -PIVOT.z);
       headG.add(m);
     });
-    // зрачок чуть впереди радужки, чтобы не было z-fighting при сдвиге
     pupils.mesh.position.set(-PIVOT.x, -PIVOT.y, -PIVOT.z + 0.06);
-    // центрируем зрачок в линзе, чтобы он мог ходить в обе стороны
     const pupilMatrix = new THREE.Matrix4();
     pupils.vis.forEach((v, i) => {
       pupilMatrix.setPosition(
@@ -114,30 +109,25 @@ export default function VoxelHero() {
     pupils.mesh.instanceMatrix.needsUpdate = true;
     headG.add(pupils.mesh);
 
-    // root вращается вокруг вертикальной оси персонажа (x = -0.5)
     const inner = new THREE.Group();
     inner.position.set(0.5, 0, 0);
 
-    // рука вращается вокруг плеча
     const armG = new THREE.Group();
     armG.position.set(ARM_PIVOT.x, ARM_PIVOT.y, ARM_PIVOT.z);
     armMesh.mesh.position.set(-ARM_PIVOT.x, -ARM_PIVOT.y, -ARM_PIVOT.z);
     armG.add(armMesh.mesh);
 
-    // левая рука: зеркальное плечо
     const armLPos = { x: -1 - ARM_PIVOT.x, y: ARM_PIVOT.y, z: ARM_PIVOT.z };
     const armLG = new THREE.Group();
     armLG.position.set(armLPos.x, armLPos.y, armLPos.z);
     armLMesh.mesh.position.set(-armLPos.x, -armLPos.y, -armLPos.z);
     armLG.add(armLMesh.mesh);
 
-    // ноги вращаются вокруг шарнира у таза
     const legG = new THREE.Group();
     legG.position.set(LEG_PIVOT.x, LEG_PIVOT.y, LEG_PIVOT.z);
     legMesh.mesh.position.set(-LEG_PIVOT.x, -LEG_PIVOT.y, -LEG_PIVOT.z);
     legG.add(legMesh.mesh);
 
-    // ноутбук летает отдельно от персонажа
     const LAPTOP_PIVOT = new THREE.Vector3(10, 3, 5);
     const laptopG = new THREE.Group();
     laptopG.position.copy(LAPTOP_PIVOT);
@@ -148,23 +138,41 @@ export default function VoxelHero() {
 
     inner.add(body.mesh, headG, armG, armLG, legG, laptopG);
 
-    // root вращается вокруг вертикальной оси персонажа (x = -0.5)
     const root = new THREE.Group();
     root.position.set(-0.5, 0, 0);
     root.add(inner);
 
-    // обёртка для улетания всей сцены при скролле
     const flight = new THREE.Group();
     flight.add(root);
     scene.add(flight);
 
-    const setEyes = (closed: boolean) => {
-      const c = new THREE.Color();
-      eyes.vis.forEach((v, i) =>
-        eyes.mesh.setColorAt(i, c.set(closed ? (v.alt ?? v.c) : v.c)),
-      );
-      if (eyes.mesh.instanceColor) eyes.mesh.instanceColor.needsUpdate = true;
-    };
+    const starGeo = new THREE.BoxGeometry(1, 1, 1);
+    const starMats = [
+      new THREE.MeshBasicMaterial({ color: 0xe0af68, transparent: true }),
+      new THREE.MeshBasicMaterial({ color: 0xf0c987, transparent: true }),
+    ];
+    const starParts: [number, number][] = [
+      [0, 0],
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ];
+    const stars: THREE.Group[] = [];
+    for (let i = 0; i < 7; i++) {
+      const star = new THREE.Group();
+      const mat = starMats[i % starMats.length];
+      const s = 0.45;
+      starParts.forEach(([x, y]) => {
+        const cube = new THREE.Mesh(starGeo, mat);
+        cube.position.set(x * s, y * s, 0);
+        cube.scale.setScalar(s);
+        star.add(cube);
+      });
+      star.visible = false;
+      scene.add(star);
+      stars.push(star);
+    }
 
     // ── Size / framing ────────────────────────────────────────
     const render = () => renderer.render(scene, camera);
@@ -174,7 +182,7 @@ export default function VoxelHero() {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      const need = 32; // мировых единиц, которые должны влезть по каждой оси
+      const need = 32;
       const dist = Math.max(need / 2 / t, need / 2 / (t * camera.aspect));
       camera.position.copy(target).addScaledVector(viewDir, dist);
       camera.lookAt(target);
@@ -185,31 +193,58 @@ export default function VoxelHero() {
     ro.observe(host);
     fit();
 
-    // ── Animation / интерактив ───────────────────────────────
     const pointer = { x: 0, y: 0 };
     const cur = { x: 0, y: 0 };
-    const onMove = (e: PointerEvent) => {
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
-    };
+    const headWorld = new THREE.Vector3();
 
     let raf = 0;
     let running = false;
     let last = 0;
-    let nextBlink = 2.5;
-    let closedUntil = 0;
-    let closed = false;
 
-    // перетаскивание, инерция вращения и взмах рукой
     const el = renderer.domElement;
     const WAVE_TIME = 1.4;
+    const DIZZY_TIME = 10;
     let dragging = false;
     let dragFrom = 0;
     let spin = 0;
     let spinVel = 0;
     let waveT = 0;
+    let dizzyT = 0;
+    let clickEnergy = 0;
+    let lastClick = 0;
+    let shake = 0;
     let scrollTarget = 0;
     let scrollCur = 0;
+
+    let lastMoveX: number | null = null;
+    let lastMoveY = 0;
+    let lastVX = 0;
+    let lastVY = 0;
+
+    const onMove = (e: PointerEvent) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+
+      if (lastMoveX !== null) {
+        const vx = e.clientX - lastMoveX;
+        const vy = e.clientY - lastMoveY;
+        const mag = Math.hypot(vx, vy);
+        const prevMag = Math.hypot(lastVX, lastVY);
+        if (mag > 20 && prevMag > 20) {
+          const cos = (vx * lastVX + vy * lastVY) / (mag * prevMag);
+          if (cos < -0.4) shake += mag;
+        }
+        lastVX = vx;
+        lastVY = vy;
+      }
+      lastMoveX = e.clientX;
+      lastMoveY = e.clientY;
+
+      if (shake > 320) {
+        shake = 0;
+        dizzyT = Math.max(dizzyT, DIZZY_TIME);
+      }
+    };
 
     const onScroll = () => {
       const span = Math.max(1, window.innerHeight * 0.7);
@@ -220,8 +255,17 @@ export default function VoxelHero() {
       dragging = true;
       dragFrom = e.clientX;
       el.setPointerCapture(e.pointerId);
-      waveT = WAVE_TIME;
-      nextBlink = 0; // моргнуть в ближайшем кадре
+
+      const now = performance.now() / 1000;
+      clickEnergy = now - lastClick < 0.5 ? clickEnergy + 1 : 1;
+      lastClick = now;
+      if (clickEnergy >= 3) {
+        clickEnergy = 0;
+        waveT = 0;
+        dizzyT = DIZZY_TIME;
+      } else {
+        waveT = WAVE_TIME;
+      }
     };
     const onDrag = (e: PointerEvent) => {
       if (!dragging) return;
@@ -240,62 +284,82 @@ export default function VoxelHero() {
       cur.x += (pointer.x - cur.x) * 0.08;
       cur.y += (pointer.y - cur.y) * 0.08;
 
-      // инерция после перетаскивания
-      if (!dragging) spinVel *= Math.max(0, 1 - 3 * dt);
-      spin += spinVel * dt;
-
-      root.rotation.y = 0.25 + spin + cur.x * 0.3;
-      headG.rotation.y = cur.x * 0.5;
-      headG.rotation.x = cur.y * 0.28;
-      headG.rotation.z = Math.sin(t * 1.2) * 0.04;
-      headG.position.y = PIVOT.y + Math.sin(t * 2.2) * 0.12;
-
-      // взмах рукой и лёгкий наклон по клику
-      if (waveT > 0) {
-        waveT = Math.max(0, waveT - dt);
-        const p = 1 - waveT / WAVE_TIME;
-        const env = Math.max(0, Math.min(1, p * 5, (1 - p) * 5));
-        armG.rotation.z = env * (2.0 + Math.sin(t * 16) * 0.3);
-        inner.rotation.z = env * -0.06;
+      let dizzyEnv = 0;
+      if (dizzyT > 0) {
+        dizzyT = Math.max(0, dizzyT - dt);
+        const p = 1 - dizzyT / DIZZY_TIME;
+        dizzyEnv = Math.max(0, Math.min(1, p * 3, (1 - p) * 3));
       } else {
-        armG.rotation.z = 0;
-        inner.rotation.z = 0;
+        shake = Math.max(0, shake - 80 * dt);
       }
-      // дыхание
-      inner.position.y = Math.sin(t * 1.7) * 0.06;
 
-      // при скролле персонаж и ноутбук улетают в разные стороны
-      scrollCur += (scrollTarget - scrollCur) * Math.min(1, 8 * dt);
-      const q = scrollCur * scrollCur * (3 - 2 * scrollCur);
-      flight.position.set(-q * 5, q * 8, 0);
-      flight.rotation.set(q * 0.6, 0, q * -0.8);
-      flight.scale.setScalar(1 - q * 0.45);
-      laptopG.position.set(
-        LAPTOP_PIVOT.x + q * 6,
-        LAPTOP_PIVOT.y + q * 10,
-        LAPTOP_PIVOT.z + q * 2,
-      );
-      laptopG.rotation.set(q * 0.7, q * 1.6, q * 2.6);
+      if (dizzyEnv > 0) {
+        headG.rotation.y = Math.sin(t * 9) * 0.3 * dizzyEnv;
+        headG.rotation.x = Math.sin(t * 7) * 0.14 * dizzyEnv;
+        headG.rotation.z = Math.sin(t * 13) * 0.2 * dizzyEnv;
+        headG.position.y = PIVOT.y;
+      } else {
+        if (!dragging) spinVel *= Math.max(0, 1 - 3 * dt);
+        spin += spinVel * dt;
 
-      // при взлёте ноги распрямляются, руки поднимаются
-      legG.rotation.x = q * 1.25;
-      armG.rotation.z += q * 0.9;
-      armLG.rotation.z = -q * 0.9;
+        root.rotation.y = 0.25 + spin + cur.x * 0.3;
+        headG.rotation.y = cur.x * 0.5;
+        headG.rotation.x = cur.y * 0.28;
+        headG.rotation.z = Math.sin(t * 1.2) * 0.04;
+        headG.position.y = PIVOT.y + Math.sin(t * 2.2) * 0.12;
 
-      // зрачок смотрит на курсор
-      pupils.mesh.position.x = -PIVOT.x + cur.x * 0.45;
-      pupils.mesh.position.y = -PIVOT.y - cur.y * 0.45;
+        if (waveT > 0) {
+          waveT = Math.max(0, waveT - dt);
+          const p = 1 - waveT / WAVE_TIME;
+          const env = Math.max(0, Math.min(1, p * 5, (1 - p) * 5));
+          armG.rotation.z = env * (2.0 + Math.sin(t * 16) * 0.3);
+          inner.rotation.z = env * -0.06;
+        } else {
+          armG.rotation.z = 0;
+          inner.rotation.z = 0;
+        }
+        inner.position.y = Math.sin(t * 1.7) * 0.06;
 
-      if (!closed && t > nextBlink) {
-        closed = true;
-        closedUntil = t + 0.14;
-        setEyes(true);
-        pupils.mesh.visible = false;
-      } else if (closed && t > closedUntil) {
-        closed = false;
-        nextBlink = t + 2.5 + Math.random() * 3;
-        setEyes(false);
-        pupils.mesh.visible = true;
+        scrollCur += (scrollTarget - scrollCur) * Math.min(1, 8 * dt);
+        const q = scrollCur * scrollCur * (3 - 2 * scrollCur);
+        flight.position.set(-q * 5, q * 8, 0);
+        flight.rotation.set(q * 0.6, 0, q * -0.8);
+        flight.scale.setScalar(1 - q * 0.45);
+        laptopG.position.set(
+          LAPTOP_PIVOT.x + q * 6,
+          LAPTOP_PIVOT.y + q * 10,
+          LAPTOP_PIVOT.z + q * 2,
+        );
+        laptopG.rotation.set(q * 0.7, q * 1.6, q * 2.6);
+
+        legG.rotation.x = q * 1.25;
+        armG.rotation.z += q * 0.9;
+        armLG.rotation.z = -q * 0.9;
+
+        pupils.mesh.position.x = -PIVOT.x + cur.x * 0.45;
+        pupils.mesh.position.y = -PIVOT.y - cur.y * 0.45;
+      }
+
+      starMats.forEach((m) => (m.opacity = dizzyEnv));
+      if (dizzyEnv > 0) {
+        headG.getWorldPosition(headWorld);
+        const scale = flight.scale.x;
+        const radius = 11.4 * scale;
+        const cy = headWorld.y + 13 * scale;
+        stars.forEach((star, i) => {
+          const ang = t * 2.4 + (i / stars.length) * Math.PI * 2;
+          const rr = radius * (0.95 + Math.sin(t * 1.3 + i) * 0.08);
+          star.position.set(
+            headWorld.x + Math.cos(ang) * rr,
+            cy + Math.sin(t * 2.2 + i) * 0.7 * scale,
+            headWorld.z + Math.sin(ang) * rr,
+          );
+          star.rotation.set(0, 0, ang * 1.4);
+          star.scale.setScalar(dizzyEnv * (0.8 + Math.sin(t * 5 + i) * 0.2));
+          star.visible = true;
+        });
+      } else {
+        stars.forEach((s) => (s.visible = false));
       }
 
       render();
@@ -342,6 +406,8 @@ export default function VoxelHero() {
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
       geo.dispose();
+      starGeo.dispose();
+      starMats.forEach((m) => m.dispose());
       lit.dispose();
       flat.dispose();
       ground.geometry.dispose();

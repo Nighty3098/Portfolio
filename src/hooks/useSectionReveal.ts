@@ -72,7 +72,6 @@ function initTween(el: HTMLElement, type: string): ScrollAnimation | null {
     scrollTrigger: {
       trigger: el,
       start,
-      // блоки не должны исчезать обратно при прокрутке
       toggleActions: 'play none none none',
     },
   });

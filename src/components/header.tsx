@@ -85,10 +85,7 @@ function Header() {
 
   return (
     <header className={`di-header ${scrolled ? "is-scrolled" : ""}`}>
-      <div
-        ref={islandRef}
-        className={`di-island ${isOpen ? "is-open" : ""}`}
-      >
+      <div ref={islandRef} className={`di-island ${isOpen ? "is-open" : ""}`}>
         <div className="di-summary">
           <button
             type="button"
@@ -109,8 +106,8 @@ function Header() {
               href="mailto:night3098games@gmail.com"
               onClick={() => setIsOpen(false)}
             >
-              <span className="di-dot" aria-hidden="true" />
-              {t("contacts.say_hello")}
+              <span className="di-dot" aria-hidden="true" />[
+              {t("contacts.say_hello")}]
             </a>
             <button
               type="button"
@@ -159,11 +156,11 @@ function Header() {
               <div className="di-foot">
                 <button
                   type="button"
-                  className="di-mark di-mark-btn"
+                  className="di-foot-link"
                   onClick={goTop}
                   aria-label={t("nav.home")}
                 >
-                  [ ]
+                  top
                 </button>
 
                 <div className="di-foot-right">

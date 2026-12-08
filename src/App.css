@@ -231,14 +231,9 @@ img {
   position: relative;
   width: 248px;
   overflow: hidden;
-  background-color: color-mix(in srgb, var(--di-bg) 30%, transparent);
-  backdrop-filter: blur(16px) saturate(120%);
-  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  background-color: var(--bg);
   border-radius: 20px;
-  box-shadow:
-    0 12px 40px rgba(0, 0, 0, 0.25),
-    0 0 0 1px var(--di-line),
-    inset 0 1px 0 color-mix(in srgb, var(--fg) 8%, transparent);
+  border: 1px solid currentColor;
   transition:
     width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     border-radius 0.35s ease,
@@ -838,13 +833,13 @@ img {
   width: 100%;
   text-wrap: pretty;
   text-justify: inter-word;
-  text-align: justify;
+  text-align: left;
   align-items: center;
   align-content: center;
 }
 
 .about-copy .about-copy--lead {
-  text-align: center;
+  text-align: left;
   font-weight: 400;
 }
 
@@ -948,7 +943,8 @@ img {
   top: 0;
   height: 100vh;
   min-height: 0;
-  padding: calc(var(--header-h) + var(--sp-m)) var(--hero-pad) var(--sp-l);
+  max-width: none;
+  padding: calc(var(--header-h) + var(--sp-m)) 0 var(--sp-l);
   justify-content: flex-start;
 }
 
@@ -986,7 +982,6 @@ img {
   align-items: center;
   width: max-content;
   height: 100%;
-  padding-right: calc(var(--hero-pad) * 2);
 }
 
 .projects-track-wrap.is-hscroll .project-row {
@@ -1186,10 +1181,12 @@ img {
 
 .projects-pin.is-hscroll .section-head {
   margin-bottom: var(--sp-m);
+  padding-inline: var(--hero-pad);
 }
 
 .projects-pin.is-hscroll .projects-more {
   margin-top: var(--sp-m);
+  padding-inline: var(--hero-pad);
 }
 
 /* ========= ALL PROJECTS PAGE / GRID ========= */
@@ -1926,6 +1923,10 @@ img {
 }
 
 @media (max-width: 860px) {
+  .title-img {
+    display: none;
+  }
+
   .about-tile {
     flex-direction: column-reverse;
   }

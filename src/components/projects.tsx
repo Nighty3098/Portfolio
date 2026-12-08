@@ -309,11 +309,26 @@ function Projects() {
       wrap.classList.add("is-hscroll");
       pinWrap.classList.add("is-hscroll");
 
-      const scrollAmount = () =>
-        Math.max(0, track.scrollWidth - wrap.clientWidth);
+      const step = () => {
+        const card = track.firstElementChild as HTMLElement | null;
+        if (!card) return 0;
+        const gap = parseFloat(getComputedStyle(track).columnGap || "0");
+        return card.offsetWidth + gap;
+      };
+      const maxIndex = Math.max(1, track.children.length - 1);
+      const scrollAmount = () => step() * maxIndex;
+
+      const centerTrack = () => {
+        const card = track.firstElementChild as HTMLElement | null;
+        if (!card) return;
+        const pad = Math.max(0, (wrap.clientWidth - card.offsetWidth) / 2);
+        track.style.paddingLeft = `${pad}px`;
+        track.style.paddingRight = `${pad}px`;
+      };
 
       let lastHeight = "";
       const setHeight = () => {
+        centerTrack();
         const height = `${section.offsetHeight + scrollAmount()}px`;
         if (height !== lastHeight) {
           lastHeight = height;
@@ -335,6 +350,12 @@ function Projects() {
           end: () => "+=" + scrollAmount(),
           scrub: 1,
           invalidateOnRefresh: true,
+          snap: {
+            snapTo: 1 / maxIndex,
+            duration: { min: 0.15, max: 0.45 },
+            delay: 0.05,
+            ease: "power2.inOut",
+          },
         },
       });
 
@@ -342,6 +363,8 @@ function Projects() {
         wrap.classList.remove("is-hscroll");
         pinWrap.classList.remove("is-hscroll");
         pinWrap.style.height = "";
+        track.style.paddingLeft = "";
+        track.style.paddingRight = "";
         ro.disconnect();
       };
     });

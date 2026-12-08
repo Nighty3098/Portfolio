@@ -54,7 +54,6 @@ function Hero() {
     };
   }, [locale, reduce]);
 
-  // при скролле копия уезжает вверх и растворяется вместе с улётом 3D-модели
   useEffect(() => {
     const hero = heroRef.current;
     const copy = hero?.querySelector<HTMLElement>(".hero-copy");
