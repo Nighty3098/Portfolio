@@ -256,7 +256,7 @@ img {
 
 .di-summary {
   position: relative;
-  height: 54px;
+  height: 45px;
 }
 
 .di-bar {
@@ -1567,7 +1567,7 @@ img {
 }
 
 .modal-content h2 {
-  font-family: var(--font-head), sans-serif;
+  font-family: var(--font-hand), sans-serif;
   font-size: clamp(2rem, 5vw, 3rem);
   letter-spacing: 1px;
   text-transform: uppercase;

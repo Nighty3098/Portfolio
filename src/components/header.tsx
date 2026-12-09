@@ -90,13 +90,11 @@ function Header() {
           <button
             type="button"
             className="di-bar di-bar-closed"
+            style={{ display: "flex", textAlign: "center", width: "100%", justifyContent: "center", alignItems: "center", alignContent: "center" }}
             onClick={() => setIsOpen(true)}
             aria-expanded={isOpen}
             aria-controls="di-panel"
           >
-            <span className="di-mark" aria-hidden="true">
-              [ ]
-            </span>
             <span className="di-bar-word">{t("nav.menu")}</span>
           </button>
 
