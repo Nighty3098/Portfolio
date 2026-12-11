@@ -12,6 +12,7 @@ import Seo from "./components/SEO";
 import { HashRouter, Routes, Route, useLocation } from "react-router-dom";
 import LenisProvider from "./components/lenisProvider";
 import NoiseOverlay from "./components/noiseOverlay";
+import PageTransition from "./components/pageTransition";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type Lenis from "lenis";
 
@@ -65,6 +66,7 @@ function App() {
     <HashRouter>
       <LenisProvider>
         <NoiseOverlay />
+        <PageTransition />
         <Routes>
           <Route
             path="/"

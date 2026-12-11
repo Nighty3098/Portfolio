@@ -8,13 +8,17 @@ export interface Voxel {
 }
 
 export type Model = Record<
-  "body" | "head" | "eyes" | "pupils" | "arm" | "armL" | "legs" | "laptop" | "glow",
+  "body" | "head" | "eyes" | "pupils" | "arm" | "armL" | "forearmL" | "legs" | "shins" | "laptop" | "glow",
   Voxel[]
 >;
 
 export const ARM_PIVOT = { x: 4, y: 8, z: 0 };
 
+export const ELBOW_PIVOT = { x: -5.5, y: 4, z: 0 };
+
 export const LEG_PIVOT = { x: -0.5, y: 2, z: 3.5 };
+
+export const KNEE_PIVOT = { x: -0.5, y: 2, z: 7 };
 
 export const PIVOT = { x: -0.5, y: 9, z: 0 };
 
@@ -149,7 +153,9 @@ export function buildModel(): Model {
   const p = part();
   const a = part();
   const al = part();
+  const fl = part();
   const lg = part();
+  const sn = part();
   const l = part();
   const g = part();
 
@@ -157,13 +163,13 @@ export function buildModel(): Model {
   b.box(-4, 2, -3, 3, 2, 3, C.pantsLight);
   lg.sbox(-4, 0, 4, -2, 2, 6, C.pants);
   lg.sbox(-4, 2, 4, -2, 2, 6, C.pantsLight);
-  lg.sbox(-5, 0, 7, -2, 4, 9, C.shoe);
-  lg.sbox(-5, 4, 7, -2, 4, 9, C.shoeCap);
-  lg.sbox(-5, 2, 7, -5, 2, 9, C.accent);
-  lg.sbox(-2, 2, 7, -2, 2, 9, C.accent);
-  lg.sbox(-5, 0, 10, -2, 4, 10, C.sole);
-  lg.sbox(-4, 3, 10, -3, 3, 10, C.tread);
-  lg.sbox(-4, 2, 10, -3, 2, 10, C.tread);
+  sn.sbox(-5, 0, 7, -2, 4, 9, C.shoe);
+  sn.sbox(-5, 4, 7, -2, 4, 9, C.shoeCap);
+  sn.sbox(-5, 2, 7, -5, 2, 9, C.accent);
+  sn.sbox(-2, 2, 7, -2, 2, 9, C.accent);
+  sn.sbox(-5, 0, 10, -2, 4, 10, C.sole);
+  sn.sbox(-4, 3, 10, -3, 3, 10, C.tread);
+  sn.sbox(-4, 2, 10, -3, 2, 10, C.tread);
 
   b.box(-4, 3, -3, 3, 8, 2, C.hood);
   b.box(-4, 3, -3, 3, 3, 3, C.hoodDark);
@@ -173,21 +179,22 @@ export function buildModel(): Model {
   a.box(4, 3, -1, 5, 8, 1, C.hood);
   a.box(4, 2, -1, 5, 2, 1, C.hoodDark);
   a.box(4, 0, -1, 5, 1, 1, C.skin);
-  al.box(-6, 3, -1, -5, 8, 1, C.hood);
-  al.box(-6, 2, -1, -5, 2, 1, C.hoodDark);
-  al.box(-6, 0, -1, -5, 1, 1, C.skin);
+  al.box(-6, 4, -1, -5, 8, 1, C.hood);
+  fl.box(-6, 3, -1, -5, 3, 1, C.hood);
+  fl.box(-6, 2, -1, -5, 2, 1, C.hoodDark);
+  fl.box(-6, 0, -1, -5, 1, 1, C.skin);
 
   l.box(7, 0, 3, 13, 0, 8, C.lap);
   for (let x = 8; x <= 12; x++)
     for (let z = 5; z <= 7; z++) if ((x + z) % 2 === 0) l.set(x, 0, z, C.lapKey);
-  l.box(7, 1, 3, 13, 6, 4, C.lap);
+  l.box(7, 1, 3, 13, 6, 3, C.lap);
   l.box(7, 1, 2, 13, 6, 2, C.lap);
   const screen = ["C.GG.", ".C...", "C.G..", "..CC."];
   screen.forEach((row, r) =>
     Array.from(row).forEach((ch, i) => {
       const x = 8 + i;
       const y = 5 - r;
-      l.del(x, y, 4);
+      l.del(x, y, 3);
       if (ch === ".") l.set(x, y, 3, C.glass);
       else g.set(x, y, 3, ch === "C" ? C.cyan : C.green);
     }),
@@ -234,8 +241,36 @@ export function buildModel(): Model {
     pupils: lift(p.list()),
     arm: a.list(),
     armL: al.list(),
+    forearmL: fl.list(),
     legs: lg.list(),
+    shins: sn.list(),
     laptop: l.list(),
     glow: g.list(),
   };
+}
+
+export function buildCup(): Voxel[] {
+  const c = part();
+  const cup = 0xf4efe6;
+  const band = 0x1e9e6a;
+  const lid = 0xd9cdb8;
+  const coffee = 0x3b2416;
+
+  for (let y = 0; y <= 3; y++)
+    for (let x = -1; x <= 1; x++)
+      for (let z = -1; z <= 1; z++)
+        c.set(x, y, z, y === 2 ? band : cup);
+
+  // A tiny mark on the green band, facing forward.
+  c.set(0, 2, 1, cup);
+
+  for (let x = -1; x <= 1; x++)
+    for (let z = -1; z <= 1; z++) c.set(x, 4, z, lid);
+  c.set(0, 4, 1, coffee);
+
+  // Straw.
+  c.set(1, 5, 0, band);
+  c.set(1, 6, 0, band);
+
+  return c.list();
 }

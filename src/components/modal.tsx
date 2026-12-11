@@ -118,13 +118,23 @@ const Carousel: React.FC<CarouselProps> = ({ images, title }) => {
               className="carousel-btn carousel-btn-prev"
               onClick={goToPrev}
               aria-label={t("project_card.prev_image")}
-            />
+            >
+              ←
+            </button>
             <button
               className="carousel-btn carousel-btn-next"
               onClick={goToNext}
               aria-label={t("project_card.next_image")}
-            />
+            >
+              →
+            </button>
           </>
+        )}
+        {images.length > 1 && (
+          <span className="carousel-counter" aria-hidden="true">
+            {String(currentIndex + 1).padStart(2, "0")} /{" "}
+            {String(images.length).padStart(2, "0")}
+          </span>
         )}
       </div>
     </div>

@@ -66,7 +66,6 @@ function MyContacts() {
         <button
           className="contacts-email-link"
           onClick={copyEmail}
-          data-cursor-hover="copy"
         >
           <span className="contacts-email">
             <span className="contacts-email-part">{EMAIL_USER}</span>

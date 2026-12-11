@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-import { buildModel, key, PIVOT, ARM_PIVOT, LEG_PIVOT, type Voxel } from "./voxelModel";
+import { buildModel, buildCup, key, PIVOT, ARM_PIVOT, ELBOW_PIVOT, LEG_PIVOT, KNEE_PIVOT, type Voxel } from "./voxelModel";
 import { exportVoxelGLB } from "./exportVoxelGLB";
 
 const hash = (x: number, y: number, z: number) => {
@@ -31,7 +31,8 @@ export default function VoxelHero() {
     const target = new THREE.Vector3(2, 10.5, 2);
     const viewDir = new THREE.Vector3(0.62, 0.5, 1).normalize();
 
-    scene.add(new THREE.HemisphereLight(0xc0caf5, 0x1f2335, 1.0));
+    const hemi = new THREE.HemisphereLight(0xc0caf5, 0x1f2335, 1.0);
+    scene.add(hemi);
     const sun = new THREE.DirectionalLight(0xffffff, 2.2);
     sun.position.set(26, 46, 30);
     sun.target.position.copy(target);
@@ -45,9 +46,10 @@ export default function VoxelHero() {
     sun.shadow.normalBias = 0.25;
     scene.add(sun, sun.target);
 
+    const groundMat = new THREE.ShadowMaterial({ opacity: 0.34 });
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(160, 160),
-      new THREE.ShadowMaterial({ opacity: 0.34 }),
+      groundMat,
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.5;
@@ -61,6 +63,7 @@ export default function VoxelHero() {
     const geo = new THREE.BoxGeometry(1, 1, 1);
     const lit = new THREE.MeshLambertMaterial();
     const flat = new THREE.MeshBasicMaterial();
+    const glowMat = new THREE.MeshBasicMaterial({ transparent: true });
 
     const makeMesh = (list: Voxel[], mat: THREE.Material, shaded: boolean) => {
       const own = new Set<number>();
@@ -89,9 +92,47 @@ export default function VoxelHero() {
     const pupils = makeMesh(model.pupils, flat, false);
     const armMesh = makeMesh(model.arm, lit, true);
     const armLMesh = makeMesh(model.armL, lit, true);
+    const forearmLMesh = makeMesh(model.forearmL, lit, true);
     const legMesh = makeMesh(model.legs, lit, true);
+    const shinMesh = makeMesh(model.shins, lit, true);
     const laptop = makeMesh(model.laptop, lit, true);
-    const glow = makeMesh(model.glow, flat, false);
+    const glow = makeMesh(model.glow, glowMat, false);
+    const cup = makeMesh(buildCup(), lit, true);
+
+    // Day palette: the hoodie and screen turn warm when the light theme is on.
+    const glowTint = new THREE.Color(0xffffff);
+    const dayColor = (c: number) => {
+      switch (c) {
+        case 0x7aa2f7:
+          return 0xe0af68;
+        case 0x3d59a1:
+          return 0xb07d2c;
+        case 0xc0caf5:
+          return 0xfff1cf;
+        default:
+          return c;
+      }
+    };
+    const recolor = (
+      p: { mesh: THREE.InstancedMesh; vis: Voxel[] },
+      map: (c: number) => number,
+    ) => {
+      const col = new THREE.Color();
+      p.vis.forEach((v, i) => {
+        col.set(map(v.c));
+        col.multiplyScalar(0.93 + 0.14 * hash(v.x, v.y, v.z));
+        p.mesh.setColorAt(i, col);
+      });
+      if (p.mesh.instanceColor) p.mesh.instanceColor.needsUpdate = true;
+    };
+    const applyModelTheme = (light: boolean) => {
+      const map = light ? dayColor : (c: number) => c;
+      [body, headMesh, armMesh, armLMesh, legMesh, shinMesh, laptop].forEach((p) =>
+        recolor(p, map),
+      );
+      glowTint.set(light ? 0xffd9a0 : 0xffffff);
+      glowMat.color.copy(glowTint).multiplyScalar(0.85);
+    };
 
     const headG = new THREE.Group();
     headG.position.set(PIVOT.x, PIVOT.y, PIVOT.z);
@@ -126,10 +167,30 @@ export default function VoxelHero() {
     armLMesh.mesh.position.set(-armLPos.x, -armLPos.y, -armLPos.z);
     armLG.add(armLMesh.mesh);
 
+    const elbowG = new THREE.Group();
+    elbowG.position.set(
+      ELBOW_PIVOT.x - armLPos.x,
+      ELBOW_PIVOT.y - armLPos.y,
+      ELBOW_PIVOT.z - armLPos.z,
+    );
+    forearmLMesh.mesh.position.set(-ELBOW_PIVOT.x, -ELBOW_PIVOT.y, -ELBOW_PIVOT.z);
+    elbowG.add(forearmLMesh.mesh);
+    armLG.add(elbowG);
+
     const legG = new THREE.Group();
     legG.position.set(LEG_PIVOT.x, LEG_PIVOT.y, LEG_PIVOT.z);
     legMesh.mesh.position.set(-LEG_PIVOT.x, -LEG_PIVOT.y, -LEG_PIVOT.z);
     legG.add(legMesh.mesh);
+
+    const kneeG = new THREE.Group();
+    kneeG.position.set(
+      KNEE_PIVOT.x - LEG_PIVOT.x,
+      KNEE_PIVOT.y - LEG_PIVOT.y,
+      KNEE_PIVOT.z - LEG_PIVOT.z,
+    );
+    shinMesh.mesh.position.set(-KNEE_PIVOT.x, -KNEE_PIVOT.y, -KNEE_PIVOT.z);
+    kneeG.add(shinMesh.mesh);
+    legG.add(kneeG);
 
     const LAPTOP_PIVOT = new THREE.Vector3(10, 3, 5);
     const laptopG = new THREE.Group();
@@ -139,7 +200,12 @@ export default function VoxelHero() {
       laptopG.add(m);
     });
 
-    inner.add(body.mesh, headG, armG, armLG, legG, laptopG);
+    const CUP_GROUND = new THREE.Vector3(11, 0, 11);
+    const cupG = new THREE.Group();
+    cupG.add(cup.mesh);
+    cupG.visible = false;
+
+    inner.add(body.mesh, headG, armG, armLG, legG, laptopG, cupG);
 
     const root = new THREE.Group();
     root.position.set(-0.5, 0, 0);
@@ -196,6 +262,65 @@ export default function VoxelHero() {
     ro.observe(host);
     fit();
 
+    // ── Coffee cup prop ───────────────────────────────────────
+    let cupP = 0;
+    let cupTarget = 0;
+    const cupHand = new THREE.Vector3();
+    const cupOffset = new THREE.Vector3();
+    const cupLocalQ = new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(1, 0, 0),
+      Math.PI / 2,
+    );
+    const cupTargetQ = new THREE.Quaternion();
+    const cupRestQ = new THREE.Quaternion();
+    const placeCup = (p: number) => {
+      const appear = Math.min(1, p / 0.35);
+      const fly = Math.max(0, Math.min(1, (p - 0.3) / 0.7));
+      const e = fly * fly * (3 - 2 * fly);
+      cupOffset
+        .set(-0.9, -3.9, 1.1)
+        .applyQuaternion(elbowG.quaternion)
+        .add(elbowG.position)
+        .applyQuaternion(armLG.quaternion)
+        .add(armLG.position);
+      cupHand.copy(cupOffset);
+      cupG.position.lerpVectors(CUP_GROUND, cupHand, e);
+      cupG.position.y += Math.sin(Math.PI * e) * 5.0;
+      cupG.position.z += Math.sin(Math.PI * e) * 2.5;
+      cupG.scale.setScalar(appear);
+      // The cup sits at 90 degrees to the forearm once it is in the hand.
+      cupTargetQ
+        .copy(armLG.quaternion)
+        .multiply(elbowG.quaternion)
+        .multiply(cupLocalQ);
+      cupG.quaternion.slerpQuaternions(cupRestQ, cupTargetQ, e);
+      cupG.visible = p > 0.01;
+    };
+
+    // ── Theme awareness ───────────────────────────────────────
+    const rootEl = document.documentElement;
+    const applyTheme = () => {
+      const light = rootEl.getAttribute("data-theme") === "light";
+      hemi.color.set(light ? 0xffffff : 0xc0caf5);
+      hemi.groundColor.set(light ? 0x9aa5cc : 0x1f2335);
+      hemi.intensity = light ? 1.3 : 1.0;
+      sun.intensity = light ? 1.85 : 2.2;
+      groundMat.opacity = light ? 0.16 : 0.34;
+      applyModelTheme(light);
+      cupTarget = light ? 0 : 1;
+      if (reduce) {
+        cupP = cupTarget;
+        placeCup(cupP);
+      }
+      render();
+    };
+    applyTheme();
+    const themeObserver = new MutationObserver(applyTheme);
+    themeObserver.observe(rootEl, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
     const pointer = { x: 0, y: 0 };
     const cur = { x: 0, y: 0 };
     const headWorld = new THREE.Vector3();
@@ -209,6 +334,7 @@ export default function VoxelHero() {
     const DIZZY_TIME = 10;
     let dragging = false;
     let dragFrom = 0;
+    let dragDist = 0;
     let spin = 0;
     let spinVel = 0;
     let waveT = 0;
@@ -218,6 +344,8 @@ export default function VoxelHero() {
     let shake = 0;
     let scrollTarget = 0;
     let scrollCur = 0;
+    let blinkT = 2 + Math.random() * 3;
+    let blinkPhase = 0;
 
     let lastMoveX: number | null = null;
     let lastMoveY = 0;
@@ -228,7 +356,7 @@ export default function VoxelHero() {
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
 
-      if (lastMoveX !== null) {
+      if (!dragging && lastMoveX !== null) {
         const vx = e.clientX - lastMoveX;
         const vy = e.clientY - lastMoveY;
         const mag = Math.hypot(vx, vy);
@@ -257,7 +385,23 @@ export default function VoxelHero() {
     const onDown = (e: PointerEvent) => {
       dragging = true;
       dragFrom = e.clientX;
+      dragDist = 0;
+      shake = 0;
       el.setPointerCapture(e.pointerId);
+    };
+    const onDrag = (e: PointerEvent) => {
+      if (!dragging) return;
+      const dx = e.clientX - dragFrom;
+      dragDist += Math.abs(dx);
+      spinVel += dx * 0.02;
+      dragFrom = e.clientX;
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+
+      // A press that turned into a drag is a rotation, not a click.
+      if (e.type === "pointercancel" || dragDist > 6) return;
 
       const now = performance.now() / 1000;
       clickEnergy = now - lastClick < 0.5 ? clickEnergy + 1 : 1;
@@ -269,14 +413,6 @@ export default function VoxelHero() {
       } else {
         waveT = WAVE_TIME;
       }
-    };
-    const onDrag = (e: PointerEvent) => {
-      if (!dragging) return;
-      spinVel += (e.clientX - dragFrom) * 0.02;
-      dragFrom = e.clientX;
-    };
-    const onUp = () => {
-      dragging = false;
     };
 
     const loop = (ms: number) => {
@@ -301,6 +437,8 @@ export default function VoxelHero() {
         headG.rotation.x = Math.sin(t * 7) * 0.14 * dizzyEnv;
         headG.rotation.z = Math.sin(t * 13) * 0.2 * dizzyEnv;
         headG.position.y = PIVOT.y;
+        eyes.mesh.visible = true;
+        pupils.mesh.visible = true;
       } else {
         if (!dragging) spinVel *= Math.max(0, 1 - 3 * dt);
         spin += spinVel * dt;
@@ -308,7 +446,7 @@ export default function VoxelHero() {
         root.rotation.y = 0.25 + spin + cur.x * 0.3;
         headG.rotation.y = cur.x * 0.5;
         headG.rotation.x = cur.y * 0.28;
-        headG.rotation.z = Math.sin(t * 1.2) * 0.04;
+        headG.rotation.z = 0;
         headG.position.y = PIVOT.y + Math.sin(t * 2.2) * 0.12;
 
         if (waveT > 0) {
@@ -316,17 +454,14 @@ export default function VoxelHero() {
           const p = 1 - waveT / WAVE_TIME;
           const env = Math.max(0, Math.min(1, p * 5, (1 - p) * 5));
           armG.rotation.z = env * (2.0 + Math.sin(t * 16) * 0.3);
-          inner.rotation.z = env * -0.06;
         } else {
           armG.rotation.z = 0;
-          inner.rotation.z = 0;
         }
         inner.position.y = Math.sin(t * 1.7) * 0.06;
 
         scrollCur += (scrollTarget - scrollCur) * Math.min(1, 8 * dt);
         const q = scrollCur * scrollCur * (3 - 2 * scrollCur);
         flight.position.set(-q * 5, q * 8, 0);
-        flight.rotation.set(q * 0.6, 0, q * -0.8);
         flight.scale.setScalar(1 - q * 0.45);
         laptopG.position.set(
           LAPTOP_PIVOT.x + q * 6,
@@ -335,13 +470,38 @@ export default function VoxelHero() {
         );
         laptopG.rotation.set(q * 0.7, q * 1.6, q * 2.6);
 
-        legG.rotation.x = q * 1.25;
+        legG.rotation.x = q * 0.2;
+        kneeG.rotation.x = q * 1.0;
         armG.rotation.z += q * 0.9;
         armLG.rotation.z = -q * 0.9;
+        elbowG.rotation.x = -1.0 * Math.min(1, cupP / 0.6);
 
         pupils.mesh.position.x = -PIVOT.x + cur.x * 0.45;
         pupils.mesh.position.y = -PIVOT.y - cur.y * 0.45;
+
+        // Blink: hide the eye voxels for a couple of frames; the skin behind
+        // them reads as closed eyelids.
+        if (blinkPhase > 0) {
+          blinkPhase -= dt;
+          const closed = blinkPhase > 0.05;
+          eyes.mesh.visible = !closed;
+          pupils.mesh.visible = !closed;
+        } else if (blinkT > 0) {
+          blinkT -= dt;
+        } else {
+          blinkPhase = 0.16;
+          blinkT = 2.4 + Math.random() * 4;
+        }
       }
+
+      cupP += (cupTarget - cupP) * Math.min(1, 3.5 * dt);
+      placeCup(cupP);
+
+      // Laptop screen: soft terminal-like pulse.
+      glowMat.color
+        .copy(glowTint)
+        .multiplyScalar(0.78 + 0.22 * Math.sin(t * 2.6));
+      glowMat.opacity = 0.8 + 0.2 * Math.sin(t * 7.3);
 
       starMats.forEach((m) => (m.opacity = dizzyEnv));
       if (dizzyEnv > 0) {
@@ -402,6 +562,7 @@ export default function VoxelHero() {
       stop();
       io?.disconnect();
       ro.disconnect();
+      themeObserver.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("scroll", onScroll);
       el.removeEventListener("pointerdown", onDown);
@@ -413,9 +574,10 @@ export default function VoxelHero() {
       starMats.forEach((m) => m.dispose());
       lit.dispose();
       flat.dispose();
+      glowMat.dispose();
       ground.geometry.dispose();
       (ground.material as THREE.Material).dispose();
-      [body, headMesh, eyes, pupils, armMesh, armLMesh, legMesh, laptop, glow].forEach(
+      [body, headMesh, eyes, pupils, armMesh, armLMesh, forearmLMesh, legMesh, shinMesh, laptop, glow, cup].forEach(
         (p) => p.mesh.dispose(),
       );
       sun.shadow.map?.dispose();

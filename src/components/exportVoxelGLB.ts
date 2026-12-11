@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { buildModel, key, PIVOT, ARM_PIVOT, LEG_PIVOT, type Voxel } from "./voxelModel";
+import { buildModel, key, PIVOT, ARM_PIVOT, ELBOW_PIVOT, LEG_PIVOT, KNEE_PIVOT, type Voxel } from "./voxelModel";
 
 const FPS = 30;
 type Channel = "position" | "quaternion" | "scale";
@@ -59,7 +59,27 @@ export function exportVoxelGLB() {
   const headG = pivotGroup("headG", PIVOT, ["head", "eyes", "pupils"]);
   const armG = pivotGroup("armG", ARM_PIVOT, ["arm"]);
   const armLG = pivotGroup("armLG", { x: -1 - ARM_PIVOT.x, y: ARM_PIVOT.y, z: ARM_PIVOT.z }, ["armL"]);
+  const elbowG = new THREE.Group();
+  elbowG.name = "elbowG";
+  elbowG.position.set(
+    ELBOW_PIVOT.x - (-1 - ARM_PIVOT.x),
+    ELBOW_PIVOT.y - ARM_PIVOT.y,
+    ELBOW_PIVOT.z - ARM_PIVOT.z,
+  );
+  meshes.forearmL.position.set(-ELBOW_PIVOT.x, -ELBOW_PIVOT.y, -ELBOW_PIVOT.z);
+  elbowG.add(meshes.forearmL);
+  armLG.add(elbowG);
   const legG = pivotGroup("legG", LEG_PIVOT, ["legs"]);
+  const kneeG = new THREE.Group();
+  kneeG.name = "kneeG";
+  kneeG.position.set(
+    KNEE_PIVOT.x - LEG_PIVOT.x,
+    KNEE_PIVOT.y - LEG_PIVOT.y,
+    KNEE_PIVOT.z - LEG_PIVOT.z,
+  );
+  meshes.shins.position.set(-KNEE_PIVOT.x, -KNEE_PIVOT.y, -KNEE_PIVOT.z);
+  kneeG.add(meshes.shins);
+  legG.add(kneeG);
   const LAP = { x: 10, y: 3, z: 5 };
   const laptopG = pivotGroup("laptopG", LAP, ["laptop", "glow"]);
 
@@ -128,14 +148,13 @@ export function exportVoxelGLB() {
     ], (t) => {
       inner.position.set(0.5, Math.sin(t * 1.7) * 0.06, 0);
       headG.position.set(PIVOT.x, PIVOT.y + Math.sin(t * 2.2) * 0.12, PIVOT.z);
-      headG.rotation.set(0, 0, Math.sin(t * 1.2) * 0.04);
+      headG.rotation.set(0, 0, 0);
     }),
     bakeClip("Wave", 1.4, [
-      [armG, "quaternion"], [inner, "quaternion"],
+      [armG, "quaternion"],
     ], (t) => {
       const e = env(t / 1.4, 5);
       armG.rotation.set(0, 0, e * (2.0 + Math.sin(t * 16) * 0.3));
-      inner.rotation.set(0, 0, -0.06 * e);
     }),
     bakeClip("Dizzy", 10, [
       [headG, "quaternion"], [headG, "position"], ...starTargets,
@@ -152,17 +171,17 @@ export function exportVoxelGLB() {
       });
     }),
     bakeClip("FlyAway", 2, [
-      [flight, "position"], [flight, "quaternion"], [flight, "scale"],
+      [flight, "position"], [flight, "scale"],
       [laptopG, "position"], [laptopG, "quaternion"],
-      [legG, "quaternion"], [armG, "quaternion"], [armLG, "quaternion"],
+      [legG, "quaternion"], [kneeG, "quaternion"], [armG, "quaternion"], [armLG, "quaternion"],
     ], (t) => {
       const u = t / 2, q = u * u * (3 - 2 * u);
       flight.position.set(-5 * q, 8 * q, 0);
-      flight.rotation.set(0.6 * q, 0, -0.8 * q);
       flight.scale.setScalar(1 - 0.45 * q);
       laptopG.position.set(LAP.x + 6 * q, LAP.y + 10 * q, LAP.z + 2 * q);
       laptopG.rotation.set(0.7 * q, 1.6 * q, 2.6 * q);
-      legG.rotation.set(1.25 * q, 0, 0);
+      legG.rotation.set(0.2 * q, 0, 0);
+      kneeG.rotation.set(1.0 * q, 0, 0);
       armG.rotation.set(0, 0, 0.9 * q);
       armLG.rotation.set(0, 0, -0.9 * q);
     }),
@@ -171,6 +190,8 @@ export function exportVoxelGLB() {
   inner.position.set(0.5, 0, 0); inner.rotation.set(0, 0, 0);
   headG.position.set(PIVOT.x, PIVOT.y, PIVOT.z); headG.rotation.set(0, 0, 0);
   armG.rotation.set(0, 0, 0); armLG.rotation.set(0, 0, 0); legG.rotation.set(0, 0, 0);
+  elbowG.rotation.set(0, 0, 0);
+  kneeG.rotation.set(0, 0, 0);
   laptopG.position.set(LAP.x, LAP.y, LAP.z); laptopG.rotation.set(0, 0, 0);
   flight.position.set(0, 0, 0); flight.rotation.set(0, 0, 0); flight.scale.setScalar(1);
   stars.forEach((st) => { st.position.set(0, 0, 0); st.rotation.set(0, 0, 0); st.scale.setScalar(0.0001); });
