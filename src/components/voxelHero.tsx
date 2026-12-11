@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { buildModel, key, PIVOT, ARM_PIVOT, LEG_PIVOT, type Voxel } from "./voxelModel";
+import { exportVoxelGLB } from "./exportVoxelGLB";
 
 const hash = (x: number, y: number, z: number) => {
   const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
@@ -11,6 +12,8 @@ const hash = (x: number, y: number, z: number) => {
 export default function VoxelHero() {
   const hostRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+
+  (window as any).exportVoxelGLB = exportVoxelGLB;
 
   useEffect(() => {
     const host = hostRef.current;
