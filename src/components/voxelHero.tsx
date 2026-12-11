@@ -408,11 +408,9 @@ export default function VoxelHero() {
       lastClick = now;
       if (clickEnergy >= 3) {
         clickEnergy = 0;
-        waveT = 0;
         dizzyT = DIZZY_TIME;
-      } else {
-        waveT = WAVE_TIME;
       }
+      waveT = WAVE_TIME;
     };
 
     const loop = (ms: number) => {
@@ -426,72 +424,64 @@ export default function VoxelHero() {
       let dizzyEnv = 0;
       if (dizzyT > 0) {
         dizzyT = Math.max(0, dizzyT - dt);
-        const p = 1 - dizzyT / DIZZY_TIME;
-        dizzyEnv = Math.max(0, Math.min(1, p * 3, (1 - p) * 3));
+        const elapsed = DIZZY_TIME - dizzyT;
+        // Quick pop in, quick fade out, independent of the total duration.
+        dizzyEnv = Math.max(0, Math.min(1, elapsed / 0.25, dizzyT / 0.5));
       } else {
         shake = Math.max(0, shake - 80 * dt);
       }
 
-      if (dizzyEnv > 0) {
-        headG.rotation.y = Math.sin(t * 9) * 0.3 * dizzyEnv;
-        headG.rotation.x = Math.sin(t * 7) * 0.14 * dizzyEnv;
-        headG.rotation.z = Math.sin(t * 13) * 0.2 * dizzyEnv;
-        headG.position.y = PIVOT.y;
-        eyes.mesh.visible = true;
-        pupils.mesh.visible = true;
+      if (!dragging) spinVel *= Math.max(0, 1 - 3 * dt);
+      spin += spinVel * dt;
+
+      root.rotation.y = 0.25 + spin + cur.x * 0.3;
+      headG.rotation.y = cur.x * 0.5;
+      headG.rotation.x = cur.y * 0.28;
+      headG.rotation.z = 0;
+      headG.position.y = PIVOT.y + Math.sin(t * 2.2) * 0.12;
+
+      if (waveT > 0) {
+        waveT = Math.max(0, waveT - dt);
+        const p = 1 - waveT / WAVE_TIME;
+        const env = Math.max(0, Math.min(1, p * 5, (1 - p) * 5));
+        armG.rotation.z = env * (2.0 + Math.sin(t * 16) * 0.3);
       } else {
-        if (!dragging) spinVel *= Math.max(0, 1 - 3 * dt);
-        spin += spinVel * dt;
+        armG.rotation.z = 0;
+      }
+      inner.position.y = Math.sin(t * 1.7) * 0.06;
 
-        root.rotation.y = 0.25 + spin + cur.x * 0.3;
-        headG.rotation.y = cur.x * 0.5;
-        headG.rotation.x = cur.y * 0.28;
-        headG.rotation.z = 0;
-        headG.position.y = PIVOT.y + Math.sin(t * 2.2) * 0.12;
+      scrollCur += (scrollTarget - scrollCur) * Math.min(1, 8 * dt);
+      const q = scrollCur * scrollCur * (3 - 2 * scrollCur);
+      flight.position.set(-q * 5, q * 8, 0);
+      flight.scale.setScalar(1 - q * 0.45);
+      laptopG.position.set(
+        LAPTOP_PIVOT.x + q * 6,
+        LAPTOP_PIVOT.y + q * 10,
+        LAPTOP_PIVOT.z + q * 2,
+      );
+      laptopG.rotation.set(q * 0.7, q * 1.6, q * 2.6);
 
-        if (waveT > 0) {
-          waveT = Math.max(0, waveT - dt);
-          const p = 1 - waveT / WAVE_TIME;
-          const env = Math.max(0, Math.min(1, p * 5, (1 - p) * 5));
-          armG.rotation.z = env * (2.0 + Math.sin(t * 16) * 0.3);
-        } else {
-          armG.rotation.z = 0;
-        }
-        inner.position.y = Math.sin(t * 1.7) * 0.06;
+      legG.rotation.x = q * 1.35;
+      kneeG.rotation.x = q * 0.25;
+      armG.rotation.z += q * 0.9;
+      armLG.rotation.z = -q * 0.9;
+      elbowG.rotation.x = -1.0 * Math.min(1, cupP / 0.6);
 
-        scrollCur += (scrollTarget - scrollCur) * Math.min(1, 8 * dt);
-        const q = scrollCur * scrollCur * (3 - 2 * scrollCur);
-        flight.position.set(-q * 5, q * 8, 0);
-        flight.scale.setScalar(1 - q * 0.45);
-        laptopG.position.set(
-          LAPTOP_PIVOT.x + q * 6,
-          LAPTOP_PIVOT.y + q * 10,
-          LAPTOP_PIVOT.z + q * 2,
-        );
-        laptopG.rotation.set(q * 0.7, q * 1.6, q * 2.6);
+      pupils.mesh.position.x = -PIVOT.x + cur.x * 0.45;
+      pupils.mesh.position.y = -PIVOT.y - cur.y * 0.45;
 
-        legG.rotation.x = q * 0.2;
-        kneeG.rotation.x = q * 1.0;
-        armG.rotation.z += q * 0.9;
-        armLG.rotation.z = -q * 0.9;
-        elbowG.rotation.x = -1.0 * Math.min(1, cupP / 0.6);
-
-        pupils.mesh.position.x = -PIVOT.x + cur.x * 0.45;
-        pupils.mesh.position.y = -PIVOT.y - cur.y * 0.45;
-
-        // Blink: hide the eye voxels for a couple of frames; the skin behind
-        // them reads as closed eyelids.
-        if (blinkPhase > 0) {
-          blinkPhase -= dt;
-          const closed = blinkPhase > 0.05;
-          eyes.mesh.visible = !closed;
-          pupils.mesh.visible = !closed;
-        } else if (blinkT > 0) {
-          blinkT -= dt;
-        } else {
-          blinkPhase = 0.16;
-          blinkT = 2.4 + Math.random() * 4;
-        }
+      // Blink: hide the eye voxels for a couple of frames; the skin behind
+      // them reads as closed eyelids.
+      if (blinkPhase > 0) {
+        blinkPhase -= dt;
+        const closed = blinkPhase > 0.05;
+        eyes.mesh.visible = !closed;
+        pupils.mesh.visible = !closed;
+      } else if (blinkT > 0) {
+        blinkT -= dt;
+      } else {
+        blinkPhase = 0.16;
+        blinkT = 2.4 + Math.random() * 4;
       }
 
       cupP += (cupTarget - cupP) * Math.min(1, 3.5 * dt);

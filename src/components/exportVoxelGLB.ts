@@ -160,7 +160,7 @@ export function exportVoxelGLB() {
       [headG, "quaternion"], [headG, "position"], ...starTargets,
     ], (t) => {
       const e = env(t / 10, 3);
-      headG.rotation.set(Math.sin(t * 7) * 0.14 * e, Math.sin(t * 9) * 0.3 * e, Math.sin(t * 13) * 0.2 * e);
+      headG.rotation.set(0, 0, 0);
       headG.position.set(PIVOT.x, PIVOT.y, PIVOT.z);
       stars.forEach((star, i) => {
         const ang = t * 2.4 + (i / stars.length) * Math.PI * 2;
@@ -180,8 +180,8 @@ export function exportVoxelGLB() {
       flight.scale.setScalar(1 - 0.45 * q);
       laptopG.position.set(LAP.x + 6 * q, LAP.y + 10 * q, LAP.z + 2 * q);
       laptopG.rotation.set(0.7 * q, 1.6 * q, 2.6 * q);
-      legG.rotation.set(0.2 * q, 0, 0);
-      kneeG.rotation.set(1.0 * q, 0, 0);
+      legG.rotation.set(1.35 * q, 0, 0);
+      kneeG.rotation.set(0.25 * q, 0, 0);
       armG.rotation.set(0, 0, 0.9 * q);
       armLG.rotation.set(0, 0, -0.9 * q);
     }),

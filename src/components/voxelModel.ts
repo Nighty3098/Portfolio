@@ -16,7 +16,7 @@ export const ARM_PIVOT = { x: 4, y: 8, z: 0 };
 
 export const ELBOW_PIVOT = { x: -5.5, y: 4, z: 0 };
 
-export const LEG_PIVOT = { x: -0.5, y: 2, z: 3.5 };
+export const LEG_PIVOT = { x: -0.5, y: 2, z: 2.5 };
 
 export const KNEE_PIVOT = { x: -0.5, y: 2, z: 7 };
 
@@ -159,11 +159,9 @@ export function buildModel(): Model {
   const l = part();
   const g = part();
 
-  b.box(-4, 0, -3, 3, 2, 3, C.pants);
-  b.box(-4, 2, -3, 3, 2, 3, C.pantsLight);
-  lg.sbox(-4, 0, 4, -2, 2, 6, C.pants);
-  lg.sbox(-4, 2, 4, -2, 2, 6, C.pantsLight);
-  sn.sbox(-5, 0, 7, -2, 4, 9, C.shoe);
+  b.box(-3, 0, -3, 2, 1, 2, C.pants);
+  lg.sbox(-4, 0, 3, -2, 2, 6, C.pants);
+  lg.sbox(-4, 2, 3, -2, 2, 6, C.pantsLight);  sn.sbox(-5, 0, 7, -2, 4, 9, C.shoe);
   sn.sbox(-5, 4, 7, -2, 4, 9, C.shoeCap);
   sn.sbox(-5, 2, 7, -5, 2, 9, C.accent);
   sn.sbox(-2, 2, 7, -2, 2, 9, C.accent);
@@ -171,7 +169,7 @@ export function buildModel(): Model {
   sn.sbox(-4, 3, 10, -3, 3, 10, C.tread);
   sn.sbox(-4, 2, 10, -3, 2, 10, C.tread);
 
-  b.box(-4, 3, -3, 3, 8, 2, C.hood);
+  b.box(-4, 2, -3, 3, 8, 2, C.hood);
   b.box(-4, 3, -3, 3, 3, 3, C.hoodDark);
   b.box(-3, 3, -5, 2, 8, -4, C.hoodDark);
   b.sbox(-2, 5, 3, -2, 7, 3, C.string);
