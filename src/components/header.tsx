@@ -1,5 +1,4 @@
-import { useState, useRef, useEffect } from "react";
-import type { CSSProperties } from "react";
+import { useState, useRef, useEffect } from "react";import type { CSSProperties } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslate } from "../context/I18nContext";
 import { useTheme } from "../context/ThemeContext";
@@ -36,7 +35,10 @@ function Header() {
   const isHome = pathname === "/";
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      const next = window.scrollY > 24;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

@@ -27,24 +27,10 @@ function About() {
       <section id="about-me" ref={introRef} className="about-section">
         <div className="about-copy about-tile">
           <div className="about-columns">
-            <h1
-              className="about-copy--lead"
-              data-reveal="words-mask"
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                alignContent: "center",
-                alignItems: "center",
-                justifyContent: "flex-start",
-                alignSelf: "stretch",
-                fontSize: "var(--text-hero)",
-                fontFamily: "var(--font-hand)",
-                gap: "var(--sp-l)",
-              }}
-            >
+            <h1 className="about-lead" data-reveal="words-mask">
               {t("about.p1")}
             </h1>
-            <p data-reveal="words-mask" style={{ maxWidth: "700px", alignSelf: "flex-start" }}>
+            <p className="about-text" data-reveal="words-mask">
               {t("about.p2")}
             </p>
             <div className="about-buttons">
@@ -75,15 +61,7 @@ function About() {
       </section>
 
       <section id="about-more" ref={moreRef} className="about-section" key={locale}>
-        <div
-          className="about-copy"
-          style={{
-            minHeight: "100vh",
-            alignContent: "center",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
+        <div className="about-copy about-more">
           {restTexts.map((key) => (
             <p key={key} data-reveal="words-mask" className="about-copy-big">
               {t(key)}

@@ -20,10 +20,16 @@ export default function VoxelHero() {
     if (!host) return;
 
     // ── Renderer / scene ───────────────────────────────────────
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -244,7 +250,12 @@ export default function VoxelHero() {
     }
 
     // ── Size / framing ────────────────────────────────────────
-    const render = () => renderer.render(scene, camera);
+    let shadowFrame = 0;
+    const render = () => {
+      // Soft shadows barely change between frames; refresh them every 3rd frame.
+      if (shadowFrame++ % 3 === 0) renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+    };
     const fit = () => {
       const w = host.clientWidth || 1;
       const h = host.clientHeight || 1;
@@ -346,6 +357,7 @@ export default function VoxelHero() {
     let scrollCur = 0;
     let blinkT = 2 + Math.random() * 3;
     let blinkPhase = 0;
+    let idleFrame = 0;
 
     let lastMoveX: number | null = null;
     let lastMoveY = 0;
@@ -515,10 +527,20 @@ export default function VoxelHero() {
         stars.forEach((s) => (s.visible = false));
       }
 
-      render();
+      // Full rate while something is happening; half rate for the calm idle
+      // sway (blink, breathe, glow), which stays smooth to the eye.
+      const active =
+        dragging ||
+        waveT > 0 ||
+        dizzyT > 0 ||
+        scrollCur < 0.999 ||
+        Math.abs(pointer.x - cur.x) > 0.02 ||
+        Math.abs(pointer.y - cur.y) > 0.02 ||
+        Math.abs(cupP - cupTarget) > 0.01;
+      idleFrame = active ? 0 : idleFrame + 1;
+      if (active || idleFrame % 2 === 0) render();
       if (running) raf = requestAnimationFrame(loop);
-    };
-    const start = () => {
+    };    const start = () => {
       if (running || reduce) return;
       running = true;
       last = 0;
@@ -533,6 +555,7 @@ export default function VoxelHero() {
     render();
 
     let io: IntersectionObserver | undefined;
+    let inView = true;
     if (!reduce) {
       window.addEventListener("pointermove", onMove, { passive: true });
       window.addEventListener("scroll", onScroll, { passive: true });
@@ -542,17 +565,29 @@ export default function VoxelHero() {
       el.addEventListener("pointerup", onUp);
       el.addEventListener("pointercancel", onUp);
       io = new IntersectionObserver(
-        ([entry]) => (entry.isIntersecting ? start() : stop()),
+        ([entry]) => {
+          inView = entry.isIntersecting;
+          if (inView) start();
+          else stop();
+        },
         { threshold: 0.05 },
       );
       io.observe(host);
     }
+
+    // Stop rendering while the tab is hidden; resume when it is visible again.
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else if (inView) start();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       stop();
       io?.disconnect();
       ro.disconnect();
       themeObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("scroll", onScroll);
       el.removeEventListener("pointerdown", onDown);

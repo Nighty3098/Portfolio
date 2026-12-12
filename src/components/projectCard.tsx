@@ -20,6 +20,7 @@ interface ProjectCardProps {
   technologies: string[];
   variant?: "row" | "card";
   inSlider?: boolean;
+  featured?: boolean;
 }
 
 function ProjectCard({
@@ -33,6 +34,7 @@ function ProjectCard({
   index,
   variant = "row",
   inSlider = false,
+  featured = false,
 }: Readonly<ProjectCardProps>) {
   const [modalOpen, setModalOpen] = useState(false);
   const [stars, setStars] = useState<number | null>(null);
@@ -77,19 +79,12 @@ function ProjectCard({
         const fromLeft = index % 2 === 0;
         gsap.fromTo(
           el,
-          {
-            opacity: 0,
-            x: fromLeft ? -90 : 90,
-            scale: 0.94,
-            rotateZ: fromLeft ? -3 : 3,
-          },
+          { opacity: 0, x: fromLeft ? -60 : 60 },
           {
             opacity: 1,
             x: 0,
-            scale: 1,
-            rotateZ: 0,
-            duration: 1.1,
-            ease: "power4.out",
+            duration: 0.9,
+            ease: "power3.out",
             scrollTrigger: {
               trigger: el,
               start: "top 88%",
@@ -124,7 +119,7 @@ function ProjectCard({
       <>
         <button
           ref={cardRef}
-          className="project-card"
+          className={`project-card ${featured ? "is-featured" : ""}`}
           onClick={() => setModalOpen(true)}
           style={{ opacity: 0 }}
           type="button"

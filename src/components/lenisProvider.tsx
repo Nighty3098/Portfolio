@@ -17,6 +17,7 @@ const isTouchDevice = () =>
 
 function LenisProvider({ children }: Readonly<LenisProviderProps>) {
   useEffect(() => {
+    ScrollTrigger.config({ ignoreMobileResize: true });
     if (prefersReducedMotion() || isTouchDevice()) return;
 
     const lenis = new Lenis({
@@ -39,19 +40,19 @@ function LenisProvider({ children }: Readonly<LenisProviderProps>) {
     gsap.ticker.add(ticker);
 
     let refreshId: number | undefined;
-    const observer = new ResizeObserver(() => {
+    const onResize = () => {
       clearTimeout(refreshId);
-      refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 100);
-    });
-    observer.observe(document.body);
+      refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+    };
+    window.addEventListener("resize", onResize);
 
     return () => {
       clearTimeout(refreshId);
+      window.removeEventListener("resize", onResize);
       delete (window as unknown as { __lenis?: Lenis }).__lenis;
       lenis.off("scroll", ScrollTrigger.update);
       gsap.ticker.remove(ticker);
       lenis.destroy();
-      observer.disconnect();
     };
   }, []);
 

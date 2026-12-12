@@ -111,6 +111,7 @@ function AllProjects() {
               index={p.index}
               technologies={p.technologies}
               variant="card"
+              featured={p.images.length >= 4}
             />
           ))}
         </div>

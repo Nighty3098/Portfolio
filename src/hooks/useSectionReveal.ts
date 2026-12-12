@@ -48,7 +48,7 @@ function initTween(el: HTMLElement, type: string): ScrollAnimation | null {
       Object.assign(vars, { duration: 1, ease: 'power2.out' });
       break;
     case 'scale':
-      Object.assign(vars, { scale: 0.92, duration: 0.9, ease: 'back.out(1.3)' });
+      Object.assign(vars, { scale: 0.92, duration: 0.9, ease: 'power3.out' });
       break;
     case 'slide-left':
       Object.assign(vars, { x: -50, duration: 0.8, ease: 'power3.out' });
