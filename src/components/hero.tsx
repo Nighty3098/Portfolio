@@ -1,4 +1,6 @@
 import { useRef, useEffect } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { useTranslate } from "../context/I18nContext";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import VoxelHero from "./voxelHero";
@@ -98,7 +100,7 @@ function Hero() {
         <button className="hero-cta" onClick={scrollToProjects} data-hero-fade>
           <span>{t("nav.projects")}</span>
           <span className="hero-cta-arrow" aria-hidden="true">
-            →
+            <FontAwesomeIcon icon={faArrowRight} />
           </span>
         </button>
       </div>

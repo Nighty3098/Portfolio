@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import ProjectCard from "../components/projectCard";
 import Header from "../components/header";
 import Footer from "../components/footer";
@@ -77,6 +79,7 @@ function AllProjects() {
               {t("projects.all_title")}
             </h1>
             <Link to="/" className="btn back-home">
+              <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />{" "}
               {t("projects.back_home")}
             </Link>
           </div>

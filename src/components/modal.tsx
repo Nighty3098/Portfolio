@@ -1,5 +1,11 @@
 import gsap from "gsap";
 import React, { useState, useRef, useCallback, useEffect } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faChevronLeft,
+  faChevronRight,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import { useTranslate } from "../context/I18nContext";
 import { getRepoStarsBySources } from "../api/github";
 import PixelStarIcon from "./pixelStarIcon";
@@ -119,14 +125,14 @@ const Carousel: React.FC<CarouselProps> = ({ images, title }) => {
               onClick={goToPrev}
               aria-label={t("project_card.prev_image")}
             >
-              ←
+              <FontAwesomeIcon icon={faChevronLeft} />
             </button>
             <button
               className="carousel-btn carousel-btn-next"
               onClick={goToNext}
               aria-label={t("project_card.next_image")}
             >
-              →
+              <FontAwesomeIcon icon={faChevronRight} />
             </button>
           </>
         )}
@@ -252,7 +258,7 @@ const Modal: React.FC<ModalProps> = ({
           aria-label={t("project_card.close")}
           className="modal-close-btn"
         >
-          ✕
+          <FontAwesomeIcon icon={faXmark} />
         </button>
         <h2>{title}</h2>
         <Carousel images={images} title={title} />

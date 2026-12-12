@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { Modal } from "./modal";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { getRepoStarsBySources } from "../api/github";
@@ -193,7 +195,7 @@ function ProjectCard({
             )}
           </h3>
           <span className="project-row-arrow" aria-hidden="true">
-            →
+            <FontAwesomeIcon icon={faArrowRight} />
           </span>
         </div>
       </button>

@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";import type { CSSProperties } from "react";
+import { useState, useRef, useEffect } from "react";
+import type { CSSProperties } from "react";
 import { useLocation } from "react-router-dom";
 import { useTranslate } from "../context/I18nContext";
 import { useTheme } from "../context/ThemeContext";
@@ -135,9 +136,6 @@ function Header() {
                       onClick={() => setIsOpen(false)}
                     >
                       <span>{t(link.key)}</span>
-                      <span className="di-nav-arrow" aria-hidden="true">
-                        ↗
-                      </span>
                     </a>
                   ) : (
                     <button
