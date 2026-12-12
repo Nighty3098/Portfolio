@@ -18,7 +18,8 @@
     "scroll": "scroll",
     "drag": "drag to turn",
     "prev": "previous slide",
-    "next": "next slide"
+    "next": "next slide",
+    "webgl_fallback": "3D preview unavailable - enable WebGL"
   },
   "about": {
     "title": "About me",
