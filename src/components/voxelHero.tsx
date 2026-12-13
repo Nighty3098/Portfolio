@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-import { useTranslate } from "../context/I18nContext";
-import { drawVoxelFallback } from "./voxelFallback";
 import { buildModel, buildCup, key, PIVOT, ARM_PIVOT, ELBOW_PIVOT, LEG_PIVOT, KNEE_PIVOT, type Voxel } from "./voxelModel";
 import { exportVoxelGLB } from "./exportVoxelGLB";
 
@@ -13,16 +11,16 @@ const hash = (x: number, y: number, z: number) => {
 
 export default function VoxelHero() {
   const hostRef = useRef<HTMLDivElement>(null);
-  const fallbackRef = useRef<HTMLCanvasElement>(null);
-  const [webgl, setWebgl] = useState(true);
+  const forceFallback =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).has("no3d");
   const reduce = useReducedMotion();
-  const { t } = useTranslate();
 
   (window as any).exportVoxelGLB = exportVoxelGLB;
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
+    if (!host || forceFallback) return;
 
     // ── Renderer / scene ───────────────────────────────────────
     let renderer: THREE.WebGLRenderer;
@@ -33,8 +31,7 @@ export default function VoxelHero() {
         powerPreference: "high-performance",
       });
     } catch {
-      // No WebGL: fall back to a flat 2D portrait instead of crashing.
-      setWebgl(false);
+      // No WebGL: leave the hero empty instead of crashing the page.
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -621,29 +618,7 @@ export default function VoxelHero() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [reduce]);
+  }, [reduce, forceFallback]);
 
-  // Draw the flat fallback whenever WebGL is unavailable.
-  useEffect(() => {
-    if (webgl) return;
-    const canvas = fallbackRef.current;
-    const host = hostRef.current;
-    if (!canvas || !host) return;
-    const draw = () => drawVoxelFallback(canvas);
-    draw();
-    const ro = new ResizeObserver(draw);
-    ro.observe(host);
-    return () => ro.disconnect();
-  }, [webgl]);
-
-  return (
-    <div ref={hostRef} className="voxel-hero" aria-hidden="true">
-      {!webgl && (
-        <>
-          <canvas ref={fallbackRef} className="voxel-fallback" />
-          <span className="voxel-fallback-note">{t("welcome.webgl_fallback")}</span>
-        </>
-      )}
-    </div>
-  );
+  return <div ref={hostRef} className="voxel-hero" aria-hidden="true" />;
 }
