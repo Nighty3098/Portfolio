@@ -1,9 +1,10 @@
 /**
- * Central reduced-motion decision.
+ * Central motion decision.
  *
- * By default the OS `prefers-reduced-motion` setting wins. A `motion` query
- * parameter (`?motion=on` / `?motion=off`) can override it explicitly, both in
- * the real search and inside the hash router query.
+ * The OS `prefers-reduced-motion` setting is intentionally ignored: this site
+ * always plays its animations. An explicit `motion` query parameter can still
+ * force the state (`?motion=off` for the reduced experience, `?motion=on`),
+ * both in the real search and inside the hash router query.
  */
 export function getMotionOverride(): "on" | "off" | null {
   if (typeof window === "undefined") return null;
@@ -19,10 +20,5 @@ export function getMotionOverride(): "on" | "off" | null {
 
 export function shouldReduceMotion(): boolean {
   if (typeof window === "undefined") return false;
-
-  const override = getMotionOverride();
-  if (override === "on") return false;
-  if (override === "off") return true;
-
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return getMotionOverride() === "off";
 }

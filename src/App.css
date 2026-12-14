@@ -532,15 +532,13 @@ img {
   background: var(--di-line);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .di-island,
-  .di-bar,
-  .di-panel,
-  .di-nav-item,
-  .di-nav-item > span:first-child::after {
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
-  }
+html[data-motion="reduced"] .di-island,
+html[data-motion="reduced"] .di-bar,
+html[data-motion="reduced"] .di-panel,
+html[data-motion="reduced"] .di-nav-item,
+html[data-motion="reduced"] .di-nav-item > span:first-child::after {
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
 }
 
 /* ========= BUTTONS ========= */
@@ -666,25 +664,23 @@ img {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .btn,
-  .category-btn,
-  .footer-link,
-  .hero-cta,
-  .hero-cta-arrow,
-  .project-row-arrow,
-  .contacts-social,
-  .di-dot {
-    transition: none !important;
-    animation: none !important;
-  }
+html[data-motion="reduced"] .btn,
+html[data-motion="reduced"] .category-btn,
+html[data-motion="reduced"] .footer-link,
+html[data-motion="reduced"] .hero-cta,
+html[data-motion="reduced"] .hero-cta-arrow,
+html[data-motion="reduced"] .project-row-arrow,
+html[data-motion="reduced"] .contacts-social,
+html[data-motion="reduced"] .di-dot {
+  transition: none !important;
+  animation: none !important;
+}
 
-  .btn:hover,
-  .category-btn:not(.active):hover,
-  .footer-link:hover,
-  .about-buttons .btn:hover {
-    transform: none;
-  }
+html[data-motion="reduced"] .btn:hover,
+html[data-motion="reduced"] .category-btn:not(.active):hover,
+html[data-motion="reduced"] .footer-link:hover,
+html[data-motion="reduced"] .about-buttons .btn:hover {
+  transform: none;
 }
 
 /* ========= HERO ========= */
