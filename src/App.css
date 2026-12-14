@@ -2009,6 +2009,34 @@ img {
   }
 }
 
+/* ========= NOT FOUND ========= */
+
+.not-found {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-l);
+  padding: calc(var(--header-h) + var(--sp-xl)) var(--hero-pad) var(--sp-xxl);
+  text-align: center;
+}
+
+.not-found-code {
+  font-family: var(--font-hand);
+  font-size: var(--text-title);
+  font-weight: 400;
+  line-height: 0.85;
+  letter-spacing: 0.02em;
+}
+
+.not-found-text {
+  max-width: 40ch;
+  font-family: var(--font-prose);
+  line-height: 1.7;
+  color: var(--fg-2);
+}
+
 /* ========= RESPONSIVE ========= */
 
 @media (min-width: 861px) {

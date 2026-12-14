@@ -32,11 +32,16 @@ export default function VoxelHero() {
       });
     } catch {
       // No WebGL: leave the hero empty instead of crashing the page.
+      host.dataset.webgl = "unavailable";
+      console.warn(
+        "[voxel] WebGL is unavailable in this browser; the 3D hero is disabled. " +
+          "Check chrome://gpu or enable hardware acceleration.",
+      );
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     host.appendChild(renderer.domElement);

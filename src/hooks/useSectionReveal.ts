@@ -2,12 +2,9 @@ import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SplitType from 'split-type';
+import { shouldReduceMotion } from '../utils/motion';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface ScrollAnimation {
   el: HTMLElement;
@@ -189,7 +186,7 @@ export function useSectionReveal(
 ) {
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || prefersReducedMotion()) return;
+    if (!container || shouldReduceMotion()) return;
 
     const elements = container.querySelectorAll<HTMLElement>('[data-reveal]');
 

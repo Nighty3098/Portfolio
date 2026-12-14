@@ -2,14 +2,11 @@ import { useEffect, ReactNode } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { shouldReduceMotion } from "../utils/motion";
 
 interface LenisProviderProps {
   children: ReactNode;
 }
-
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const isTouchDevice = () =>
   typeof window !== "undefined" &&
@@ -18,7 +15,7 @@ const isTouchDevice = () =>
 function LenisProvider({ children }: Readonly<LenisProviderProps>) {
   useEffect(() => {
     ScrollTrigger.config({ ignoreMobileResize: true });
-    if (prefersReducedMotion() || isTouchDevice()) return;
+    if (shouldReduceMotion() || isTouchDevice()) return;
 
     const lenis = new Lenis({
       lerp: 0.09,

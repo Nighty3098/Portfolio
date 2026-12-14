@@ -36,19 +36,40 @@ const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
 export const I18nProvider: React.FC<{ readonly children: React.ReactNode }> = ({ children }) => {
   const [locale, setLocaleState] = useState<Locale>(() => {
-    const saved = typeof window !== "undefined" ? localStorage.getItem("locale") : null;
-    return (saved === "en" || saved === "ru") ? saved : "en";
+    if (typeof window === "undefined") return "en";
+    const saved = localStorage.getItem("locale");
+    if (saved === "en" || saved === "ru") return saved;
+    // Use the browser language synchronously so the first paint is already correct.
+    const languages = navigator.languages?.length
+      ? navigator.languages
+      : [navigator.language || ""];
+    for (const language of languages) {
+      const low = language.toLowerCase();
+      if (low.startsWith("ru")) return "ru";
+      if (low.startsWith("en")) return "en";
+    }
+    return "en";
   });
 
   useEffect(() => {
-    const saved = typeof window !== "undefined" ? localStorage.getItem("locale") : null;
+    if (typeof window === "undefined") return;
+    const saved = localStorage.getItem("locale");
     if (saved === "en" || saved === "ru") return;
 
+    const languages = navigator.languages?.length
+      ? navigator.languages
+      : [navigator.language || ""];
+    const known = languages.some((l) => {
+      const low = l.toLowerCase();
+      return low.startsWith("ru") || low.startsWith("en");
+    });
+    if (known) return;
+
+    // Unknown browser language: fall back to a rough geo guess.
     detectLocation()
       .then((data) => {
         const detected: Locale = data.country === "RU" ? "ru" : "en";
         setLocaleState(detected);
-        localStorage.setItem("locale", detected);
       })
       .catch(() => {
         setLocaleState("en");

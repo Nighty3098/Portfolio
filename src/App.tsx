@@ -9,10 +9,12 @@ import Header from "./components/header";
 import AllProjects from "./pages/AllProjects";
 import ScrollProgress from "./components/scrollProgress";
 import Seo from "./components/SEO";
-import { HashRouter, Routes, Route, useLocation } from "react-router-dom";
+import { HashRouter, Routes, Route, Link, useLocation } from "react-router-dom";
 import LenisProvider from "./components/lenisProvider";
 import NoiseOverlay from "./components/noiseOverlay";
 import PageTransition from "./components/pageTransition";
+import { useTranslate } from "./context/I18nContext";
+import { useReducedMotion } from "./hooks/useReducedMotion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type Lenis from "lenis";
 
@@ -45,7 +47,32 @@ function ScrollToTop() {
   return null;
 }
 
+function NotFound() {
+  const { t } = useTranslate();
+
+  return (
+    <div className="App">
+      <Seo title={t("not_found.title")} path="/404" />
+      <Header />
+      <section className="not-found">
+        <h1 className="not-found-code">404</h1>
+        <p className="not-found-text">{t("not_found.text")}</p>
+        <Link to="/" className="btn">
+          {t("not_found.back")}
+        </Link>
+      </section>
+    </div>
+  );
+}
+
 function App() {
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    // Expose the motion preference for debugging and CSS hooks.
+    document.documentElement.dataset.motion = reduce ? "reduced" : "full";
+  }, [reduce]);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -93,6 +120,15 @@ function App() {
               <>
                 <ScrollToTop />
                 <AllProjects />
+              </>
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <>
+                <ScrollToTop />
+                <NotFound />
               </>
             }
           />

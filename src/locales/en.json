@@ -285,6 +285,11 @@
     "description": "Nighty3098's portfolio",
     "noscript": "You need to enable JavaScript to run this app."
   },
+  "not_found": {
+    "title": "Page not found",
+    "text": "This page does not exist. Maybe it moved or the link is broken.",
+    "back": "Back to home"
+  },
   "footer": {
     "tagline": "Semyonov Artyom - software engineer, freelancer",
     "menu": "Menu",

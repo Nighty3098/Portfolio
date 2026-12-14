@@ -5,6 +5,16 @@
     <title>Nighty3098</title>
     <link rel="icon" href="%PUBLIC_URL%/icon.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("theme");
+          if (theme !== "light" && theme !== "dark") theme = "dark";
+          document.documentElement.setAttribute("data-theme", theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
     <meta
       name="description"
       content="Portfolio of S.Artyom (Nighty3098) - software engineer and freelancer. OSINT, pentesting, bots and web projects."
