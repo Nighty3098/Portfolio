@@ -42,8 +42,7 @@ export default function VoxelHero() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
-    renderer.shadowMap.autoUpdate = false;
-    renderer.shadowMap.needsUpdate = true;
+    renderer.shadowMap.autoUpdate = true;
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -264,10 +263,7 @@ export default function VoxelHero() {
     }
 
     // ── Size / framing ────────────────────────────────────────
-    let shadowFrame = 0;
     const render = () => {
-      // Soft shadows barely change between frames; refresh them every 3rd frame.
-      if (shadowFrame++ % 3 === 0) renderer.shadowMap.needsUpdate = true;
       renderer.render(scene, camera);
     };
     const fit = () => {

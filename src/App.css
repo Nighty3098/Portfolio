@@ -818,7 +818,15 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   }
 
   .voxel-hero {
+    flex: 0 0 clamp(240px, 38vh, 340px);
     min-height: clamp(240px, 38vh, 340px);
+  }
+
+  @supports (height: 100svh) {
+    .voxel-hero {
+      flex-basis: clamp(240px, 38svh, 340px);
+      min-height: clamp(240px, 38svh, 340px);
+    }
   }
 }
 
