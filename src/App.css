@@ -29,10 +29,10 @@
   --header-h: 80px;
   --hero-pad: clamp(24px, 4vw, 64px);
 
-  --font-display: "IBM Plex Mono", monospace;
-  --font-head: "IBM Plex Mono", sans-serif;
-  --font-body: "IBM Plex Mono", monospace;
-  --font-prose: "IBM Plex Sans", "IBM Plex Mono", sans-serif;
+  --font-display: "IBM Plex Sans", sans-serif;
+  --font-head: "IBM Plex Sans", sans-serif;
+  --font-body: "IBM Plex Sans", sans-serif;
+  --font-prose: "IBM Plex Sans", sans-serif;
   --font-hand: "Handjet", serif;
 
   --text-title: clamp(4rem, 11vw, 15rem);
