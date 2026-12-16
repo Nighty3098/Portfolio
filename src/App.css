@@ -830,8 +830,8 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   }
 
   .hero-cta {
-    width: 100%;
-    justify-content: space-between;
+    width: fit-content;
+    justify-content: center;
   }
 }
 
@@ -1066,16 +1066,21 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 
 .about-buttons {
   display: flex;
-  width: 100%;
-  height: 100%;
+  width: fit-content;
+  height: auto;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
-  align-content: flex-end;
+  align-content: center;
   justify-content: flex-start;
+  align-self: flex-start;
   text-align: left;
   gap: var(--sp-s);
   margin-top: 0;
+}
+
+.about-buttons .btn {
+  width: fit-content;
 }
 
 /* ========= PROJECTS (home, full-width rows) ========= */
@@ -2129,6 +2134,7 @@ button {
 
   .about-buttons {
     justify-content: center;
+    align-self: center;
     text-align: center;
   }
 
