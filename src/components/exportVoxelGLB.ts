@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { buildModel, key, PIVOT, ARM_PIVOT, ELBOW_PIVOT, LEG_PIVOT, KNEE_PIVOT, type Voxel } from "./voxelModel";
+import { buildModel, buildCup, key, PIVOT, ARM_PIVOT, ELBOW_PIVOT, LEG_PIVOT, KNEE_PIVOT, type Voxel } from "./voxelModel";
 
 const FPS = 30;
 type Channel = "position" | "quaternion" | "scale";
@@ -45,6 +45,7 @@ export function exportVoxelGLB() {
   const model = buildModel();
   const meshes: Record<string, THREE.Mesh> = {};
   for (const [name, list] of Object.entries(model)) meshes[name] = makePartMesh(name, list);
+  meshes.cup = makePartMesh("cup", buildCup());
 
   const pivotGroup = (name: string, p: { x: number; y: number; z: number }, parts: string[]) => {
     const g = new THREE.Group();
@@ -83,8 +84,13 @@ export function exportVoxelGLB() {
   const LAP = { x: 10, y: 3, z: 5 };
   const laptopG = pivotGroup("laptopG", LAP, ["laptop", "glow"]);
 
+  const CUP_GROUND = new THREE.Vector3(11, 0, 11);
+  const cupG = new THREE.Group();
+  cupG.name = "cupG";
+  cupG.add(meshes.cup);
+
   const inner = new THREE.Group(); inner.name = "inner"; inner.position.set(0.5, 0, 0);
-  inner.add(meshes.body, headG, armG, armLG, legG, laptopG);
+  inner.add(meshes.body, headG, armG, armLG, legG, laptopG, cupG);
   const root = new THREE.Group(); root.name = "root";
   root.position.set(-0.5, 0, 0); root.rotation.y = 0.25;
   root.add(inner);
@@ -142,6 +148,12 @@ export function exportVoxelGLB() {
   const starTargets: Target[] = [];
   stars.forEach((st) => starTargets.push([st, "position"], [st, "quaternion"], [st, "scale"]));
 
+  const cupLocalQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+  const cupOffset = new THREE.Vector3(-0.5, -3.5, 0.8);
+  const cupHand = new THREE.Vector3();
+  const cupRestQ = new THREE.Quaternion();
+  const cupQ = new THREE.Quaternion();
+
   const clips = [
     bakeClip("Idle", 20 * Math.PI, [
       [inner, "position"], [headG, "position"], [headG, "quaternion"],
@@ -170,6 +182,23 @@ export function exportVoxelGLB() {
         star.scale.setScalar(Math.max(0.0001, e * (0.8 + Math.sin(t * 5 + i) * 0.2)));
       });
     }),
+    bakeClip("Coffee", 2.2, [
+      [elbowG, "quaternion"], [cupG, "position"], [cupG, "quaternion"],
+    ], (t) => {
+      const u = Math.min(1, Math.max(0, t / 1.6));
+      const p = u * u * (3 - 2 * u);
+      elbowG.rotation.set(-1.0 * p, 0, 0);
+      cupHand
+        .copy(cupOffset)
+        .applyQuaternion(elbowG.quaternion)
+        .add(elbowG.position)
+        .add(armLG.position);
+      cupG.position.lerpVectors(CUP_GROUND, cupHand, p);
+      cupG.position.y += Math.sin(Math.PI * p) * 5;
+      cupG.position.z += Math.sin(Math.PI * p) * 2.5;
+      cupQ.copy(elbowG.quaternion).multiply(cupLocalQ);
+      cupG.quaternion.slerpQuaternions(cupRestQ, cupQ, p);
+    }),
     bakeClip("FlyAway", 2, [
       [flight, "position"], [flight, "scale"],
       [laptopG, "position"], [laptopG, "quaternion"],
@@ -193,13 +222,27 @@ export function exportVoxelGLB() {
   elbowG.rotation.set(0, 0, 0);
   kneeG.rotation.set(0, 0, 0);
   laptopG.position.set(LAP.x, LAP.y, LAP.z); laptopG.rotation.set(0, 0, 0);
+  cupG.position.copy(CUP_GROUND); cupG.quaternion.identity();
   flight.position.set(0, 0, 0); flight.rotation.set(0, 0, 0); flight.scale.setScalar(1);
   stars.forEach((st) => { st.position.set(0, 0, 0); st.rotation.set(0, 0, 0); st.scale.setScalar(0.0001); });
 
+  // Keep only clips that actually produced tracks, and list them for verification.
+  const exportable = clips.filter((clip) => clip.tracks.length > 0);
+  console.info(
+    "[voxel] GLB animations: " +
+      exportable
+        .map((c) => `${c.name} (${c.tracks.length} tracks, ${c.duration.toFixed(1)}s)`)
+        .join(", "),
+  );
+
   new GLTFExporter().parse(sceneRoot, (res) => {
+    const url = URL.createObjectURL(new Blob([res as ArrayBuffer], { type: "model/gltf-binary" }));
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([res as ArrayBuffer], { type: "model/gltf-binary" }));
+    a.href = url;
     a.download = "voxel-hero-animated.glb";
+    document.body.appendChild(a);
     a.click();
-  }, console.error, { binary: true, animations: clips, trs: true });
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, console.error, { binary: true, animations: exportable, trs: true });
 }

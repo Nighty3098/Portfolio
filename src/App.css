@@ -731,7 +731,7 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 
 .hero-sub {
   max-width: 44ch;
-  margin-top: var(--sp-l);
+  margin-top: var(--sp-xl);
   font-family: var(--font-body);
   font-size: clamp(0.78rem, 1.05vw, 0.95rem);
   line-height: 1.6;
@@ -743,7 +743,7 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-m);
-  margin-top: var(--sp-m);
+  margin-top: var(--sp-l);
   padding: var(--sp-s) var(--sp-m);
   border-radius: 10px;
   background: var(--fg);
@@ -818,15 +818,9 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   }
 
   .voxel-hero {
-    flex: 0 0 clamp(240px, 38vh, 340px);
-    min-height: clamp(240px, 38vh, 340px);
-  }
-
-  @supports (height: 100svh) {
-    .voxel-hero {
-      flex-basis: clamp(240px, 38svh, 340px);
-      min-height: clamp(240px, 38svh, 340px);
-    }
+    flex: 1 1 0;
+    min-height: clamp(220px, 38vh, 340px);
+    margin-top: auto;
   }
 }
 
@@ -1662,6 +1656,36 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   width: 100%;
 }
 
+.footer-action {
+  width: fit-content;
+  font-family: var(--font-head);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+  transition: color 0.25s ease;
+}
+
+.footer-action:hover {
+  color: var(--fg);
+}
+
+.footer-download {
+  align-self: center;
+}
+
+.footer a,
+button {
+  font-family: var(--font-head);
+  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+  width: 100%;
+  text-align: center;
+}
+
 .footer-inner {
   width: 100%;
   max-width: var(--max-w);
@@ -1673,16 +1697,15 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 }
 
 .footer-bottom {
-  border-top: 1px solid var(--line);
   padding-top: var(--sp-m);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-m);
   font-family: var(--font-head);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 400;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--fg-2);
 }
