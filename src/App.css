@@ -281,6 +281,7 @@ img {
   --di-fg: var(--fg);
   --di-line: var(--line);
   --di-accent: var(--accent);
+  --di-pad: 22px;
   pointer-events: auto;
   position: relative;
   width: 248px;
@@ -320,7 +321,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 22px;
+  padding: 0 var(--di-pad);
   opacity: 0;
   visibility: hidden;
   transition:
@@ -394,6 +395,7 @@ img {
   letter-spacing: 0.04em;
   text-transform: lowercase;
   opacity: 0.85;
+  width: fit-content;
   transition: opacity 0.2s ease;
 }
 
@@ -424,7 +426,7 @@ img {
 }
 
 .di-panel-inner {
-  padding: 10px 22px 20px;
+  padding: 10px var(--di-pad) 20px;
 }
 
 .di-nav {
@@ -523,6 +525,7 @@ img {
   letter-spacing: 0.03em;
   text-transform: lowercase;
   white-space: nowrap;
+  width: fit-content;
   color: var(--di-muted);
   transition: color 0.2s ease;
 }
