@@ -143,6 +143,11 @@ img {
   outline-offset: 2px;
 }
 
+/* Font Awesome icons inherit the surrounding text colour. */
+.svg-inline--fa {
+  fill: currentColor;
+}
+
 .App {
   background-color: var(--bg);
   width: 100%;
@@ -741,6 +746,7 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 
 .hero-cta {
   display: inline-flex;
+  width: fit-content;
   align-items: center;
   gap: var(--sp-m);
   margin-top: var(--sp-l);
