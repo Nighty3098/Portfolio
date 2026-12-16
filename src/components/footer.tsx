@@ -16,7 +16,7 @@ function Footer() {
           className="footer-action"
           href="https://github.com/Nighty3098/Portfolio"
           target="_blank"
-          rel="noreferer"
+          rel="noopener noreferrer"
         >
           Source code
         </a>
