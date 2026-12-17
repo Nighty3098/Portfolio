@@ -29,15 +29,16 @@
   --header-h: 80px;
   --hero-pad: clamp(24px, 4vw, 64px);
 
-  --font-display: "IBM Plex Sans", sans-serif;
-  --font-head: "IBM Plex Sans", sans-serif;
-  --font-body: "IBM Plex Sans", sans-serif;
-  --font-prose: "IBM Plex Sans", sans-serif;
-  --font-hand: "Handjet", serif;
+  --font-display: "Iosevka Charon", monospace;
+  --font-head: "IBM Plex Sans", monospace;
+  --font-body: "Iosevka Charon", monospace;
+  --font-prose: "IBM Plex Sans", monospace;
+  --font-hand: "Sofia Sans Extra Condensed", sans-serif;
 
   --text-title: clamp(4rem, 11vw, 15rem);
   --text-hero: clamp(3rem, 10vw, 7.5rem);
-  --large-text: clamp(2rem, 5vw, 6rem);
+  --large-text: clamp(2rem, 5vw, 5.5rem);
+  --medium-text: clamp(2rem, 2.5vw, 3rem);
 }
 
 [data-theme="light"] {
@@ -741,7 +742,7 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   max-width: 44ch;
   margin-top: var(--sp-xl);
   font-family: var(--font-body);
-  font-size: clamp(0.78rem, 1.05vw, 0.95rem);
+  font-size: 1rem;
   line-height: 1.6;
   color: var(--fg-2);
   text-wrap: balance;
