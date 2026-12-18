@@ -35,6 +35,7 @@
   --font-prose: "IBM Plex Sans", monospace;
   --font-hand: "Sofia Sans Extra Condensed", sans-serif;
   --font-name: "Bitcount Prop Single", sans-serif;
+  --font-hero: "Bebas Neue", sans-serif;
 
   --text-title: clamp(4rem, 11vw, 15rem);
   --text-hero: clamp(3rem, 10vw, 7.5rem);
@@ -279,16 +280,17 @@ img {
 }
 
 .di-island {
-  --di-bg: var(--bg-2);
-  --di-fg: var(--fg);
-  --di-line: var(--line);
-  --di-accent: var(--accent);
+  --di-bg: var(--fg);
+  --di-fg: var(--bg);
+  --di-line: color-mix(in srgb, var(--di-fg) 30%, transparent);
+  --di-accent: var(--bg-2);
   --di-pad: 22px;
   pointer-events: auto;
   position: relative;
   width: 248px;
   overflow: hidden;
-  background-color: var(--bg);
+  background-color: var(--di-bg);
+  color: var(--di-fg);
   border-radius: 20px;
   border: 1px solid currentColor;
   transition:
@@ -696,11 +698,14 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 /* ========= HERO ========= */
 
 .hero {
+  --word-size: clamp(4rem, 12vw, 20rem);
+  --word-stretch: 1.43;
   position: relative;
   width: 100%;
-  max-width: var(--max-w);
-  min-height: 100dvh;
-  margin-inline: auto;
+  /* svh does not change when the mobile address bar collapses, so the
+     section below never jumps while scrolling. */
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -708,21 +713,30 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   overflow: hidden;
 }
 
+/* Tagline and CTA sit in the bottom-left corner, on the same bottom line
+   as ENGINEER. */
 .hero-copy {
-  position: relative;
-  z-index: 3;
+  position: absolute;
+  z-index: 2;
+  left: var(--hero-pad);
+  bottom: var(--sp-l);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  text-align: left;
   padding: 0;
   margin: 0;
-  margin-top: var(--sp-xl);
 }
 
+/* The wordmark is split across two corners and sits behind the 3D scene:
+   SOFTWARE top-left, ENGINEER bottom-right. */
 .hero-title {
-  font-family: var(--font-name);
-  font-size: clamp(4rem, 13vw, 16rem);
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  font-family: var(--font-hero);
+  font-size: var(--word-size);
   font-weight: 400;
   line-height: 0.7;
   padding: 0;
@@ -732,21 +746,44 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   color: var(--fg);
 }
 
+.hero-word {
+  position: absolute;
+  display: block;
+  white-space: nowrap;
+  transform: scaleY(var(--word-stretch));
+}
+
+.hero-word--software {
+  top: calc(var(--header-h) + var(--sp-s));
+  left: var(--hero-pad);
+  transform-origin: left top;
+}
+
+.hero-word--engineer {
+  right: var(--hero-pad);
+  bottom: var(--sp-l);
+  transform-origin: right bottom;
+}
+
 .hero-title-line {
   display: block;
   overflow: hidden;
-  padding: 0.06em 0.08em 0.14em;
-  margin: -0.06em -0.08em -0.14em;
+  /* Extra room so the letters' bouncy overshoot is not clipped by the mask. */
+  padding: 0.12em 0.12em 0.16em;
+  margin: -0.12em -0.12em -0.16em;
 }
 
 .hero-title-inner {
   display: block;
-  will-change: transform;
+}
+
+.hero-letter {
+  display: inline-block;
 }
 
 .hero-sub {
   max-width: 44ch;
-  margin-top: var(--sp-m);
+  margin-top: 0;
   font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.6;
@@ -795,13 +832,14 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   z-index: 1;
   width: calc(100% + var(--hero-pad) * 2);
   margin-inline: calc(var(--hero-pad) * -1);
-  margin-top: var(--sp-m);
+  margin-top: 0;
   flex: 1 1 0;
   min-height: clamp(260px, 42vh, 460px);
   pointer-events: auto;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
+  background-color: transparent;
 }
 
 .voxel-hero:active {
@@ -818,15 +856,36 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 
 @media (max-width: 860px) {
   .hero {
+    --word-size: clamp(3.2rem, 17vw, 8rem);
     padding-top: calc(var(--header-h) + var(--sp-s));
   }
 
-  .hero-copy {
-    margin-top: var(--sp-l);
+  /* On phones both words span the full width and are centered. */
+  .hero-word {
+    left: 0;
+    right: 0;
+    text-align: center;
   }
 
-  .hero-title {
-    font-size: clamp(4rem, 19vw, 10rem);
+  .hero-word--software {
+    transform-origin: center top;
+  }
+
+  .hero-word--engineer {
+    transform-origin: center bottom;
+  }
+
+  /* The words are centered on phones, so the copy stays centered above
+     ENGINEER instead of colliding with it. */
+  .hero-copy {
+    left: 0;
+    right: 0;
+    bottom: calc(
+      var(--sp-l) + var(--word-size) * 0.8 * var(--word-stretch) + var(--sp-m)
+    );
+    align-items: center;
+    text-align: center;
+    padding: 0 var(--hero-pad);
   }
 
   .hero-sub {
@@ -836,13 +895,12 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   .voxel-hero {
     flex: 1 1 0;
     min-height: clamp(220px, 38vh, 340px);
-    margin-top: auto;
   }
 }
 
 @media (max-width: 480px) {
-  .hero-title {
-    font-size: clamp(3.4rem, 20vw, 6.5rem);
+  .hero {
+    --word-size: clamp(2.8rem, 17.5vw, 5.5rem);
   }
 
   .hero-cta {

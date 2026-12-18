@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -67,7 +67,9 @@ function ProjectCard({
     };
   }, [source]);
 
-  useEffect(() => {
+  // Layout effect so the card's start state is set before the first paint
+  // instead of flashing visible and then animating in.
+  useLayoutEffect(() => {
     const el = cardRef.current;
     if (!el) return;
 

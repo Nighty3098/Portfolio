@@ -272,7 +272,8 @@ export default function VoxelHero() {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      const need = 32;
+      // On large screens the character sits 15% smaller in the frame.
+      const need = w >= 1024 ? 32 / 0.85 : 32;
       const dist = Math.max(need / 2 / t, need / 2 / (t * camera.aspect));
       camera.position.copy(target).addScaledVector(viewDir, dist);
       camera.lookAt(target);

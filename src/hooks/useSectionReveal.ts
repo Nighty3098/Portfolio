@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SplitType from 'split-type';
@@ -184,7 +184,9 @@ export function useSectionReveal(
   containerRef: { current: HTMLElement | null },
   deps: React.DependencyList = [],
 ) {
-  useEffect(() => {
+  // A layout effect runs before the browser's first paint, so the reveal
+  // start state is applied without the element flashing into view first.
+  useLayoutEffect(() => {
     const container = containerRef.current;
     if (!container || shouldReduceMotion()) return;
 
