@@ -34,6 +34,7 @@
   --font-body: "Iosevka Charon", monospace;
   --font-prose: "IBM Plex Sans", monospace;
   --font-hand: "Sofia Sans Extra Condensed", sans-serif;
+  --font-name: "Bitcount Prop Single", sans-serif;
 
   --text-title: clamp(4rem, 11vw, 15rem);
   --text-hero: clamp(3rem, 10vw, 7.5rem);
@@ -714,14 +715,19 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   flex-direction: column;
   align-items: center;
   text-align: center;
+  padding: 0;
+  margin: 0;
   margin-top: var(--sp-xl);
 }
 
 .hero-title {
-  font-family: var(--font-hand);
-  font-size: clamp(4rem, 13vw, 14rem);
+  font-family: var(--font-name);
+  font-size: clamp(4rem, 13vw, 16rem);
   font-weight: 400;
-  line-height: 0.82;
+  line-height: 0.7;
+  padding: 0;
+  margin: 0;
+  gap: 0;
   letter-spacing: -0.02em;
   color: var(--fg);
 }
@@ -740,7 +746,7 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 
 .hero-sub {
   max-width: 44ch;
-  margin-top: var(--sp-xl);
+  margin-top: var(--sp-m);
   font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.6;

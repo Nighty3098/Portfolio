@@ -89,7 +89,7 @@ function Hero() {
       <div className="hero-copy">
         <h1 className="hero-title">
           <span className="hero-title-line">
-            <span className="hero-title-inner">Nighty3098</span>
+            <span className="hero-title-inner">NIGHTY</span>
           </span>
         </h1>
 
