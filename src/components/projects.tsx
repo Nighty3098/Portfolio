@@ -26,9 +26,14 @@ const projectsData: { projects: ProjectData[] } = {
   projects: [
     {
       id: 19,
-      showOnHome: true,
+      showOnHome: false,
       categories: ["other"],
-      images: ["/images/dbv_1.webp", "/images/dbv_2.webp", "/images/dbv_3.webp", "/images/dbv_4.webp"],
+      images: [
+        "/images/dbv_1.webp",
+        "/images/dbv_2.webp",
+        "/images/dbv_3.webp",
+        "/images/dbv_4.webp",
+      ],
       technologies: ["TypeScript"],
       demo: "https://open-vsx.org/extension/nighty3098/dbv",
       source: "https://github.com/Nighty3098/DBV_vscode",
@@ -69,8 +74,7 @@ const projectsData: { projects: ProjectData[] } = {
         "/images/skyfall_transforms.webp",
         "/images/skyfall_username.webp",
         "/images/skyfall_dorking.webp",
-
-        ],
+      ],
       technologies: ["Python", "PySide6", "OSINT", "React"],
       demo: "https://skyfallosint.vercel.app/",
       source: "https://github.com/Nighty3098/SkyFall",
@@ -100,7 +104,7 @@ const projectsData: { projects: ProjectData[] } = {
     },
     {
       id: 6,
-      showOnHome: true,
+      showOnHome: false,
       categories: ["ml"],
       images: ["/images/ipsa_model_1.webp", "/images/ipsa_model_2.webp"],
       technologies: ["Python", "Tensorflow", "Keras"],
@@ -109,7 +113,7 @@ const projectsData: { projects: ProjectData[] } = {
     },
     {
       id: 17,
-      showOnHome: true,
+      showOnHome: false,
       categories: ["bots", "ml"],
       images: [
         "/images/ai_video_summary_bot_1.webp",
@@ -136,7 +140,7 @@ const projectsData: { projects: ProjectData[] } = {
     },
     {
       id: 4,
-      showOnHome: true,
+      showOnHome: false,
       categories: ["other"],
       images: ["/images/owl_rest_api.webp"],
       technologies: ["Python", "Flask", "PostgreSQL"],

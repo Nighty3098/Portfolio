@@ -66,12 +66,17 @@ function MyContacts() {
         <button
           className="contacts-email-link"
           onClick={copyEmail}
+          aria-label={`${t("contacts.copy")}: ${EMAIL}`}
         >
           <span className="contacts-email">
             <span className="contacts-email-part">{EMAIL_USER}</span>
           </span>
         </button>
-        <div className={`contacts-copy-hint ${copied ? "copied" : ""}`}>
+        <div
+          className={`contacts-copy-hint ${copied ? "copied" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
           <SwapLabel
             key={copied ? "copied" : "copy"}
             text={copied ? t("contacts.copied") : t("contacts.copy")}

@@ -4,7 +4,11 @@ import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { useTranslate } from "../context/I18nContext";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import VoxelHero from "./voxelHero";
+import HeroProjects from "./heroProjects";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 // One span per letter so the entrance can stamp them in one by one.
 const splitLetters = (word: string) =>
@@ -103,38 +107,120 @@ function Hero() {
     };
   }, [locale, reduce]);
 
+  // Pinned stage: the character settles into the right half while the project
+  // list slides up on the left, then the character fades away.
   useLayoutEffect(() => {
     const hero = heroRef.current;
     if (!hero || reduce) return;
-    const targets = Array.from(
-      hero.querySelectorAll<HTMLElement>(".hero-copy, .hero-title"),
-    );
 
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const span = Math.max(1, window.innerHeight * 0.7);
-      const p = Math.min(1, Math.max(0, window.scrollY / span));
-      targets.forEach((el) => {
-        el.style.opacity = String(1 - p);
-        el.style.transform = `translateY(${-p * 70}px)`;
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 861px)", () => {
+      const copy = hero.querySelector<HTMLElement>(".hero-copy");
+      const title = hero.querySelector<HTMLElement>(".hero-title");
+      const canvas = hero.querySelector<HTMLElement>(".voxel-hero");
+      const panel = hero.querySelector<HTMLElement>(".hero-projects");
+      const viewport = hero.querySelector<HTMLElement>(".hero-projects-viewport");
+      const track = hero.querySelector<HTMLElement>(".hero-projects-track");
+      if (!canvas || !panel || !viewport || !track) return;
+
+      // The track scrolls card by card; the snap points follow the same slots.
+      const cards = Array.from(track.children) as HTMLElement[];
+
+      const TRACK_START = 0.25;
+      const TRACK_END = 0.95;
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: () => "+=" + window.innerHeight * 3,
+          pin: true,
+          // The page is a flex column, where ScrollTrigger disables the
+          // default padding spacing; margin keeps the pin space reserved.
+          pinSpacing: "margin",
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+          snap: {
+            snapTo: (value: number) => {
+              const duration = tl.duration() || 1;
+              const time = value * duration;
+              const vh = viewport.clientHeight;
+              const total = Math.max(1, track.scrollHeight - vh);
+              const trackTop = track.getBoundingClientRect().top;
+              const points = [0, TRACK_START, TRACK_END, duration];
+              for (const card of cards) {
+                const top = card.getBoundingClientRect().top - trackTop;
+                const target = Math.min(
+                  total,
+                  Math.max(0, top - (vh - card.offsetHeight) / 2),
+                );
+                points.push(
+                  TRACK_START + (TRACK_END - TRACK_START) * (target / total),
+                );
+              }
+              const nearest = points.reduce((a, b) =>
+                Math.abs(b - time) < Math.abs(a - time) ? b : a,
+              );
+              return nearest / duration;
+            },
+            duration: { min: 0.15, max: 0.4 },
+            delay: 0.05,
+            ease: "power2.inOut",
+          },
+          onUpdate: (self) => {
+            (window as unknown as { __heroProgress?: number }).__heroProgress =
+              self.progress;
+          },
+          onToggle: (self) => hero.classList.toggle("is-locked", self.isActive),
+        },
       });
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    update();
+      tl.to(
+        [copy, title].filter((el): el is HTMLElement => !!el),
+        { opacity: 0, y: -40, duration: 0.12, ease: "power1.out" },
+        0,
+      )
+        .fromTo(
+          panel,
+          { opacity: 0, y: 140 },
+          { opacity: 1, y: 0, duration: 0.08, ease: "power2.out" },
+          0.15,
+        )
+        .fromTo(
+          track,
+          { y: 0 },
+          {
+            y: () => Math.min(0, viewport.clientHeight - track.scrollHeight),
+            duration: TRACK_END - TRACK_START,
+            ease: "none",
+          },
+          TRACK_START,
+        )
+        // Finale: the cards finish their run while the panel and the model
+        // leave together, then the pin releases into about.
+        .to(
+          panel,
+          { y: -140, opacity: 0, duration: 0.14, ease: "power1.in" },
+          0.86,
+        )
+        .to(
+          canvas,
+          {
+            x: () => canvas.offsetWidth,
+            duration: 0.14,
+            ease: "power2.in",
+          },
+          0.86,
+        );
 
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-      targets.forEach((el) => {
-        el.style.opacity = "";
-        el.style.transform = "";
-      });
-    };
+      return () => {
+        hero.classList.remove("is-locked");
+        delete (window as unknown as { __heroProgress?: number }).__heroProgress;
+      };
+    });
+
+    return () => mm.revert();
   }, [reduce]);
 
   return (
@@ -157,6 +243,8 @@ function Hero() {
       </h1>
 
       <VoxelHero />
+
+      <HeroProjects />
 
       <div className="hero-copy">
         <p className="hero-sub" data-hero-fade>

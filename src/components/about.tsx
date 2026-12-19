@@ -1,21 +1,16 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useTranslate } from "../context/I18nContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
-import { useParallax } from "../hooks/useParallax";
 import SwapLabel from "./swapLabel";
 
 function About() {
   const { t, locale } = useTranslate();
   const introRef = useRef<HTMLElement>(null);
-  const moreRef = useRef<HTMLElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
-  const imgFrameRef = useRef<HTMLDivElement>(null);
-  const restTexts = ["about.p5"];
+  const [tilt] = useState(() => (Math.random() < 0.5 ? "-8deg" : "8deg"));
 
   useSectionReveal(introRef, [locale]);
-  useSectionReveal(moreRef, [locale]);
-  useParallax(imgRef, imgFrameRef);
 
   const scrollToContacts = () => {
     const el = document.getElementById("my-contacts");
@@ -27,11 +22,21 @@ function About() {
       <section id="about-me" ref={introRef} className="about-section">
         <div className="about-copy about-tile">
           <div className="about-columns">
-            <h1 className="about-lead" data-reveal="words-mask">
+            <h1 className="about-lead" data-reveal="fade-up">
               {t("about.p1")}
+              <img
+                src="me_2.webp"
+                alt=""
+                className="title-img about-title-img"
+                style={{ ["--tilt" as string]: tilt } as CSSProperties}
+                decoding="async"
+              />
             </h1>
             <p className="about-text" data-reveal="words-mask">
               {t("about.p2")}
+            </p>
+            <p className="about-text" data-reveal="words-mask">
+              {t("about.p3")}
             </p>
             <div className="about-buttons">
               <button className="btn" onClick={scrollToContacts}>
@@ -45,36 +50,13 @@ function About() {
               >
                 <SwapLabel text={t("about.resume")} />
               </a>
+              <Link to="/all-projects?category=osint" className="btn">
+                <SwapLabel text={t("about.osint_link")} />
+              </Link>
+              <Link to="/all-projects?category=pentest" className="btn">
+                <SwapLabel text={t("about.pentest_link")} />
+              </Link>
             </div>
-          </div>
-          <div className="about-me-frame" ref={imgFrameRef}>
-            <img
-              ref={imgRef}
-              src="me_original.webp"
-              alt="me"
-              className="about-me-img"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section id="about-more" ref={moreRef} className="about-section" key={locale}>
-        <div className="about-copy about-more">
-          {restTexts.map((key) => (
-            <p key={key} data-reveal="words-mask" className="about-copy-big">
-              {t(key)}
-            </p>
-          ))}
-          <p>{t("about.p3")}</p>
-          <div className="about-buttons">
-            <Link to="/all-projects?category=osint" className="btn">
-              <SwapLabel text={t("about.osint_link")} />
-            </Link>
-            <Link to="/all-projects?category=pentest" className="btn">
-              <SwapLabel text={t("about.pentest_link")} />
-            </Link>
           </div>
         </div>
       </section>

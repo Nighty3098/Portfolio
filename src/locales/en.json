@@ -16,7 +16,6 @@
     "hero_line_1": "SOFTWARE",
     "hero_line_2": "ENGINEER",
     "scroll": "scroll",
-    "drag": "drag to turn",
     "prev": "previous slide",
     "next": "next slide"
   },
@@ -26,11 +25,10 @@
     "title_suffix": "me",
     "resume": "RESUME",
     "contact_me": "Contact me",
-    "p1": "Hello! I am Artyom.",
+    "p1": "HELLO!",
     "p2": "I studied for 5 years at the SAIKT Programming Academy, and now I am studying at SibSUTI in Novosibirsk at the Faculty of 'Network Data Transmission Technologies'.",
     "p3": "Stack: Python / C++ / TypeScript / React / QT / Docker / PostgreSQL.",
     "p4": "I build services that help solve my clients problems.",
-    "p5": "I study cybersecurity and OSINT, and I develop tools for both offensive security and intelligence gathering.",
     "osint_link": "OSINT projects",
     "pentest_link": "PENTESTING projects",
     "tab_about": "About"

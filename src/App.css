@@ -829,7 +829,7 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 
 .voxel-hero {
   position: relative;
-  z-index: 1;
+  z-index: 5;
   width: calc(100% + var(--hero-pad) * 2);
   margin-inline: calc(var(--hero-pad) * -1);
   margin-top: 0;
@@ -852,6 +852,103 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* ── Pinned hero stage: projects on the left, model on the right ── */
+
+.hero-projects {
+  position: absolute;
+  top: calc(var(--header-h) + var(--sp-xl));
+  bottom: var(--sp-xl);
+  left: var(--hero-pad);
+  z-index: 4;
+  width: clamp(
+    260px,
+    calc(var(--model-left, 58%) - var(--hero-pad) - var(--sp-l)),
+    900px
+  );
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-m);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero.is-locked .hero-projects {
+  pointer-events: auto;
+}
+
+.hero.is-locked .voxel-hero {
+  pointer-events: none;
+}
+
+.hero-projects-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+}
+
+.hero-projects-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.hero-project {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+
+.hero-project .project-card {
+  width: 100%;
+  height: auto;
+  cursor: default;
+  background: transparent;
+}
+
+.hero-project .project-card-media {
+  flex: 0 0 auto;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.hero-project .project-card-media img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.hero-project .project-card-body {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+}
+
+.hero-projects-link {
+  align-self: flex-start;
+  margin-top: auto;
 }
 
 @media (max-width: 860px) {
@@ -888,8 +985,13 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
     padding: 0 var(--hero-pad);
   }
 
-  .hero-sub {
-    max-width: 34ch;
+  .hero-sub,
+  .hero-cta {
+    display: none;
+  }
+
+  .hero-projects {
+    display: none;
   }
 
   .voxel-hero {
@@ -960,7 +1062,7 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 .about-section {
   width: 100%;
   max-width: var(--max-w);
-  min-height: 50vh;
+  min-height: 100vh;
   padding: var(--sp-xxl) var(--hero-pad);
   margin: 0 auto;
   display: flex;
@@ -1047,7 +1149,7 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   flex-wrap: wrap;
   align-items: center;
   align-content: center;
-  justify-content: flex-start;
+  justify-content: center;
   align-self: stretch;
   min-width: 0;
   max-width: 100%;
@@ -1058,19 +1160,27 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   font-size: var(--text-hero);
   font-weight: 400;
   line-height: 1.1;
-  text-align: left;
+  text-align: center;
 }
 
 .about-text {
   max-width: 700px;
-  align-self: flex-start;
+  align-self: center;
+}
+
+.about-copy .about-text {
+  text-align: center;
 }
 
 .about-more {
-  min-height: 100vh;
+  min-height: 0;
   align-content: center;
   align-items: center;
   justify-content: center;
+}
+
+.about-more p {
+  text-align: center;
 }
 
 .about-copy--lead {
@@ -1146,9 +1256,9 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   flex-wrap: wrap;
   align-items: center;
   align-content: center;
-  justify-content: flex-start;
-  align-self: flex-start;
-  text-align: left;
+  justify-content: center;
+  align-self: center;
+  text-align: center;
   gap: var(--sp-s);
   margin-top: 0;
 }
@@ -1562,15 +1672,10 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 
 .project-card-brief {
   margin: var(--sp-s) 0 0;
-  min-height: calc(1.55em * 2);
   font-family: var(--font-prose);
   font-size: 15px;
   line-height: 1.55;
   color: var(--fg-2);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .category-filters {
@@ -2309,11 +2414,13 @@ button {
   .footer-inner {
     padding: var(--sp-m) var(--hero-pad) var(--sp-s);
     gap: var(--sp-s);
+    align-items: center;
+    text-align: center;
   }
 
   .footer-bottom {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--sp-s);
   }
 

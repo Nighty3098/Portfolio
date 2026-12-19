@@ -263,6 +263,18 @@ export default function VoxelHero() {
     }
 
     // ── Size / framing ────────────────────────────────────────
+    let rightShift = 7.5;
+    // Exact left edge of the silhouette once the model is locked in place:
+    // every voxel is rotated by the locked yaw and offset by root/inner.
+    const LOCKED_YAW = 0.25 - 0.45;
+    const yawCos = Math.cos(LOCKED_YAW);
+    const yawSin = Math.sin(LOCKED_YAW);
+    const silhouetteMinX =
+      Math.min(
+        ...Object.values(model)
+          .flat()
+          .map((v) => -0.5 + (0.5 + v.x) * yawCos + v.z * yawSin),
+      ) - 0.5;
     const render = () => {
       renderer.render(scene, camera);
     };
@@ -272,9 +284,23 @@ export default function VoxelHero() {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      // On large screens the character sits 15% smaller in the frame.
-      const need = w >= 1024 ? 32 / 0.85 : 32;
+      // Large screens frame the character 15% smaller; below FHD it shrinks
+      // by another 10%.
+      const base = w >= 1024 ? 0.85 : 1;
+      const scale = w < 1920 ? base * 0.9 : base;
+      const need = 32 / scale;
       const dist = Math.max(need / 2 / t, need / 2 / (t * camera.aspect));
+      // Keep the character near the right edge of whatever viewport we get.
+      const halfSpan = (need / 2) * Math.max(camera.aspect, 1);
+      rightShift = halfSpan * 0.58;
+      const pxPerUnit = w / (2 * halfSpan);
+      const modelLeftPx = w / 2 + (silhouetteMinX + rightShift - target.x) * pxPerUnit;
+      host
+        .closest<HTMLElement>(".hero")
+        ?.style.setProperty(
+          "--model-left",
+          `${Math.max(0, Math.min(1, modelLeftPx / w)) * 100}%`,
+        );
       camera.position.copy(target).addScaledVector(viewDir, dist);
       camera.lookAt(target);
       camera.updateProjectionMatrix();
@@ -400,11 +426,6 @@ export default function VoxelHero() {
       }
     };
 
-    const onScroll = () => {
-      const span = Math.max(1, window.innerHeight * 0.7);
-      scrollTarget = Math.min(1, Math.max(0, window.scrollY / span));
-    };
-
     const onDown = (e: PointerEvent) => {
       dragging = true;
       dragFrom = e.clientX;
@@ -454,10 +475,20 @@ export default function VoxelHero() {
         shake = Math.max(0, shake - 80 * dt);
       }
 
+      const progress = (window as unknown as { __heroProgress?: number })
+        .__heroProgress;
+      if (typeof progress === "number") {
+        scrollTarget = Math.min(1, Math.max(0, progress));
+      }
+      scrollCur += (scrollTarget - scrollCur) * Math.min(1, 8 * dt);
+      const q = scrollCur * scrollCur * (3 - 2 * scrollCur);
+      const align = Math.min(1, q / 0.05);
+
       if (!dragging) spinVel *= Math.max(0, 1 - 3 * dt);
       spin += spinVel * dt;
 
-      root.rotation.y = 0.25 + spin + cur.x * 0.3;
+      root.rotation.y =
+        0.25 - align * 0.45 + (1 - align) * (spin + cur.x * 0.3);
       headG.rotation.y = cur.x * 0.5;
       headG.rotation.x = cur.y * 0.28;
       headG.rotation.z = 0;
@@ -473,21 +504,14 @@ export default function VoxelHero() {
       }
       inner.position.y = Math.sin(t * 1.7) * 0.06;
 
-      scrollCur += (scrollTarget - scrollCur) * Math.min(1, 8 * dt);
-      const q = scrollCur * scrollCur * (3 - 2 * scrollCur);
-      flight.position.set(-q * 5, q * 8, 0);
-      flight.scale.setScalar(1 - q * 0.45);
-      laptopG.position.set(
-        LAPTOP_PIVOT.x + q * 6,
-        LAPTOP_PIVOT.y + q * 10,
-        LAPTOP_PIVOT.z + q * 2,
-      );
-      laptopG.rotation.set(q * 0.7, q * 1.6, q * 2.6);
-
-      legG.rotation.x = q * 1.35;
-      kneeG.rotation.x = q * 0.25;
-      armG.rotation.z += q * 0.9;
-      armLG.rotation.z = -q * 0.9;
+      // Settle back into the rest pose and drift to the right of the stage.
+      flight.position.set(align * rightShift, 0, 0);
+      flight.scale.setScalar(1);
+      laptopG.position.set(LAPTOP_PIVOT.x, LAPTOP_PIVOT.y, LAPTOP_PIVOT.z);
+      laptopG.rotation.set(0, 0, 0);
+      legG.rotation.x = 0;
+      kneeG.rotation.x = 0;
+      armLG.rotation.z = 0;
       elbowG.rotation.x = -1.0 * Math.min(1, cupP / 0.6);
 
       pupils.mesh.position.x = -PIVOT.x + cur.x * 0.45;
@@ -569,8 +593,6 @@ export default function VoxelHero() {
     let inView = true;
     if (!reduce) {
       window.addEventListener("pointermove", onMove, { passive: true });
-      window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
       el.addEventListener("pointerdown", onDown);
       el.addEventListener("pointermove", onDrag);
       el.addEventListener("pointerup", onUp);
@@ -600,7 +622,6 @@ export default function VoxelHero() {
       themeObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("scroll", onScroll);
       el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onDrag);
       el.removeEventListener("pointerup", onUp);
