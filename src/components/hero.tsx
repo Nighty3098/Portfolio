@@ -242,7 +242,7 @@ function Hero() {
         scrollTrigger: {
           trigger: hero,
           start: "top top",
-          end: () => "+=" + window.innerHeight * 1.5,
+          end: () => "+=" + window.innerHeight * 2.2,
           pin: true,
           // The page is a flex column, where ScrollTrigger disables the
           // default padding spacing; margin keeps the pin space reserved.

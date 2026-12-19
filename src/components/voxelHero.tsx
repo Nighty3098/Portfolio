@@ -305,10 +305,20 @@ export default function VoxelHero({
       }
       camera.aspect = w / h;
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      // Large screens frame the character 15% smaller; below FHD it shrinks
-      // by another 10%.
-      const base = w >= 1024 ? 0.85 : 1;
-      const scale = w < 1920 ? base * 0.9 : base;
+      // Same framing as before at stable sizes, but the breakpoints at
+      // 1024/1920 are smoothed: a hard step made the character pop 10-15%
+      // while the docking animation resized the host.
+      const base = THREE.MathUtils.lerp(
+        1,
+        0.85,
+        THREE.MathUtils.smoothstep(w, 900, 1024),
+      );
+      const extra = THREE.MathUtils.lerp(
+        0.9,
+        1,
+        THREE.MathUtils.smoothstep(w, 1800, 1920),
+      );
+      const scale = base * extra;
       const need = 32 / scale;
       const dist = Math.max(need / 2 / t, need / 2 / (t * camera.aspect));
       // Keep the character near the right edge on wide screens (the project
