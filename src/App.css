@@ -846,22 +846,6 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   cursor: grabbing;
 }
 
-@media (min-width: 1000px) {
-  /* Fixed to the viewport, anchored to the bottom-right corner: the finale
-     only shrinks the box, so the character docks into the corner and stays
-     there while the page scrolls. */
-  .voxel-hero {
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    height: calc(100svh - var(--header-h) - var(--sp-m));
-    min-height: 0;
-    margin: 0;
-    flex: none;
-  }
-}
-
 .voxel-hero canvas {
   position: absolute;
   inset: 0;
@@ -1098,6 +1082,15 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   }
 }
 
+@media (min-width: 1000px) {
+  /* After the pinned hero finishes, its spacer still holds a full screen of
+     empty scroll before About. Pull About up into that empty tail so the
+     reveal comes 2-3x sooner without touching the hero's own pacing. */
+  .about-layout {
+    margin-top: -60vh;
+  }
+}
+
 /* ========= SECTION TITles share ========= */
 
 .section {
@@ -1155,7 +1148,9 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* Top-aligned: after the hero the content should be right there instead
+     of half a screen down. */
+  justify-content: flex-start;
 }
 
 .about-layout {

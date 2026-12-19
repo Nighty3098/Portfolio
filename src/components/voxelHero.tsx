@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { createPortal } from "react-dom";
 import * as THREE from "three";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { buildModel, buildCup, key, PIVOT, ARM_PIVOT, ELBOW_PIVOT, LEG_PIVOT, KNEE_PIVOT, type Voxel } from "./voxelModel";
@@ -13,11 +12,9 @@ const hash = (x: number, y: number, z: number) => {
 export default function VoxelHero({
   hostRef,
   heroRef,
-  docked,
 }: {
   hostRef: React.RefObject<HTMLDivElement | null>;
   heroRef: React.RefObject<HTMLElement | null>;
-  docked: boolean;
 }) {
   const forceFallback =
     typeof window !== "undefined" &&
@@ -305,18 +302,20 @@ export default function VoxelHero({
       }
       camera.aspect = w / h;
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      // Same framing as before at stable sizes, but the breakpoints at
-      // 1024/1920 are smoothed: a hard step made the character pop 10-15%
-      // while the docking animation resized the host.
+      // Frame the character for the screen size, not the host box: the host is
+      // animated down to a corner badge, and feeding that width into the
+      // non-monotonic scale curve made the character zoom out, in and out
+      // again during the docking.
+      const vw = window.innerWidth;
       const base = THREE.MathUtils.lerp(
         1,
         0.85,
-        THREE.MathUtils.smoothstep(w, 900, 1024),
+        THREE.MathUtils.smoothstep(vw, 900, 1024),
       );
       const extra = THREE.MathUtils.lerp(
         0.9,
         1,
-        THREE.MathUtils.smoothstep(w, 1800, 1920),
+        THREE.MathUtils.smoothstep(vw, 1800, 1920),
       );
       const scale = base * extra;
       const need = 32 / scale;
@@ -326,11 +325,9 @@ export default function VoxelHero({
       // host is a small corner badge.
       const halfSpan = (need / 2) * Math.max(camera.aspect, 1);
       const wide = window.innerWidth >= 1000;
-      const centerShift = target.x - silhouetteCenterX;
-      const badge = Math.min(1, Math.max(0, (600 - w) / 400));
       rightShift = wide
-        ? halfSpan * 0.58 + (centerShift - halfSpan * 0.58) * badge
-        : centerShift;
+        ? halfSpan * 0.58
+        : target.x - silhouetteCenterX;
       const pxPerUnit = w / (2 * halfSpan);
       const modelLeftPx = w / 2 + (silhouetteMinX + rightShift - target.x) * pxPerUnit;
       heroEl?.style.setProperty(
@@ -522,20 +519,14 @@ export default function VoxelHero({
       // scroll so the arrival does not feel snappy.
       const align = Math.min(1, q / 0.12);
 
-      // Once the character has shrunk into the corner badge it is a small
-      // widget again, so it goes back to following the cursor. Works both
-      // directions because it is derived from the live host size.
-      const badge = host.clientWidth < 320;
-      const look = badge ? 0 : align;
-
       if (!dragging) spinVel *= Math.max(0, 1 - 3 * dt);
       spin += spinVel * dt;
 
       root.rotation.y =
         0.25 - align * 0.45 + (1 - align) * (spin + cur.x * 0.3);
       // Look left at the project cards once the sequence starts.
-      headG.rotation.y = cur.x * 0.5 * (1 - look) - 0.45 * look;
-      headG.rotation.x = cur.y * 0.28 * (1 - look) - 0.06 * look;
+      headG.rotation.y = cur.x * 0.5 * (1 - align) - 0.45 * align;
+      headG.rotation.x = cur.y * 0.28 * (1 - align) - 0.06 * align;
       headG.rotation.z = 0;
       headG.position.y = PIVOT.y + Math.sin(t * 2.2) * 0.12;
 
@@ -559,8 +550,8 @@ export default function VoxelHero({
       armLG.rotation.z = 0;
       elbowG.rotation.x = -1.0 * Math.min(1, cupP / 0.6);
 
-      pupils.mesh.position.x = -PIVOT.x + (cur.x * (1 - look) - 0.8 * look) * 0.45;
-      pupils.mesh.position.y = -PIVOT.y - cur.y * (1 - look) * 0.45;
+      pupils.mesh.position.x = -PIVOT.x + (cur.x * (1 - align) - 0.8 * align) * 0.45;
+      pupils.mesh.position.y = -PIVOT.y - cur.y * (1 - align) * 0.45;
 
       // Blink: hide the eye voxels for a couple of frames; the skin behind
       // them reads as closed eyelids.
@@ -694,11 +685,10 @@ export default function VoxelHero({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [reduce, forceFallback, docked, heroRef, hostRef]);
+  }, [reduce, forceFallback, heroRef, hostRef]);
 
-  const host = <div ref={hostRef} className="voxel-hero" aria-hidden="true" />;
-  // On desktop the host is portaled to <body>: the pinned hero gets a GSAP
-  // transform, and any transformed ancestor would turn position: fixed into
-  // "fixed inside the hero", making the character scroll away with the page.
-  return docked ? createPortal(host, document.body) : host;
+  // Portaled to <body> on desktop: the pinned hero receives a GSAP transform,
+  // and any transformed ancestor turns position: fixed into "fixed inside the
+  // hero", which would drag the character along with the page.
+  return <div ref={hostRef} className="voxel-hero" aria-hidden="true" />;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useLayoutEffect, useState } from "react";
+import { useRef, useLayoutEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { useTranslate } from "../context/I18nContext";
@@ -23,20 +23,6 @@ function Hero() {
   const heroRef = useRef<HTMLElement>(null);
   const voxelRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  // Desktop docks the voxel host to the viewport corner; the state lives
-  // here so the hero's effects can re-read the ref after the portal moves.
-  const [docked, setDocked] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(min-width: 1000px)").matches,
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1000px)");
-    const onChange = () => setDocked(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
 
   const scrollToProjects = () => {
     const el = document.getElementById("projects");
@@ -146,15 +132,6 @@ function Hero() {
       // The flip must finish before the finale starts, otherwise the last
       // project fades out before it ever becomes the front face.
       const TRACK_END = 0.8;
-
-      // Finale geometry: the character shrinks into a corner badge whose
-      // size adapts to the screen (100-200px).
-      const cornerSize = () =>
-        Math.max(100, Math.min(200, window.innerWidth * 0.1));
-      const viewportWidth = () => document.documentElement.clientWidth;
-      const viewportHeight = () => window.innerHeight;
-      const heroPadTop = () =>
-        parseFloat(getComputedStyle(hero).paddingTop) || 0;
 
       // Radius of the prism that wraps the cards, so the box never cuts
       // through them. Recomputed when the cards resize (image loading,
@@ -306,27 +283,22 @@ function Hero() {
           },
           TRACK_START,
         )
-        // Finale: the last card has had its moment, the panel leaves and the
-        // character shrinks into the bottom-right corner instead of flying
-        // off-screen. Scrolling back plays the whole thing in reverse.
+        // Finale: the character drifts off to the right while the panel
+        // leaves, then the pin releases into about. Scrolling back plays the
+        // whole thing in reverse.
         .to(
           panel,
-          { y: -140, opacity: 0, duration: 0.05, ease: "power1.inOut" },
-          0.83,
+          { y: -140, opacity: 0, duration: 0.08, ease: "power1.inOut" },
+          0.84,
         )
-        .fromTo(
+        .to(
           canvas,
           {
-            width: viewportWidth,
-            height: () => viewportHeight() - heroPadTop(),
+            x: () => canvas.offsetWidth,
+            duration: 0.16,
+            ease: "power2.in",
           },
-          {
-            width: cornerSize,
-            height: cornerSize,
-            duration: 0.14,
-            ease: "sine.inOut",
-          },
-          0.86,
+          0.84,
         );
 
       syncFaces();
@@ -344,7 +316,7 @@ function Hero() {
     });
 
     return () => mm.revert();
-  }, [reduce, docked]);
+  }, [reduce]);
 
   return (
     <section ref={heroRef} className="hero" aria-label="Nighty3098">
@@ -365,7 +337,7 @@ function Hero() {
         </span>
       </h1>
 
-      <VoxelHero hostRef={voxelRef} heroRef={heroRef} docked={docked} />
+      <VoxelHero hostRef={voxelRef} heroRef={heroRef} />
 
       <HeroProjects />
 
