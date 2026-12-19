@@ -1,14 +1,9 @@
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { useTranslate } from "../context/I18nContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
-import { useReducedMotion } from "../hooks/useReducedMotion";
 import ProjectCard from "./projectCard";
 import SwapLabel from "./swapLabel";
-
-gsap.registerPlugin(ScrollTrigger);
 
 type ProjectCategory = "other" | "ml" | "osint" | "pentest" | "bots" | "sites";
 
@@ -290,98 +285,16 @@ const getLocalizedProjects = (items: ProjectTranslation[]) => {
 function Projects() {
   const { t, tt, locale } = useTranslate();
   const ref = useRef<HTMLElement>(null);
-  const pinWrapRef = useRef<HTMLDivElement>(null);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
   const items = tt("projects.items") as ProjectTranslation[];
 
   useSectionReveal(ref, [locale]);
-
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    const track = trackRef.current;
-    const pinWrap = pinWrapRef.current;
-    if (!wrap || !track || !pinWrap || reduce) return;
-
-    const mm = gsap.matchMedia();
-
-    mm.add("(min-width: 1060px)", () => {
-      const section = ref.current;
-      if (!section) return;
-
-      wrap.classList.add("is-hscroll");
-      pinWrap.classList.add("is-hscroll");
-
-      const step = () => {
-        const card = track.firstElementChild as HTMLElement | null;
-        if (!card) return 0;
-        const gap = parseFloat(getComputedStyle(track).columnGap || "0");
-        return card.offsetWidth + gap;
-      };
-      const maxIndex = Math.max(1, track.children.length - 1);
-      const scrollAmount = () => step() * maxIndex;
-
-      const centerTrack = () => {
-        const card = track.firstElementChild as HTMLElement | null;
-        if (!card) return;
-        const pad = Math.max(0, (wrap.clientWidth - card.offsetWidth) / 2);
-        track.style.paddingLeft = `${pad}px`;
-        track.style.paddingRight = `${pad}px`;
-      };
-
-      let lastHeight = "";
-      const setHeight = () => {
-        centerTrack();
-        const height = `${section.offsetHeight + scrollAmount()}px`;
-        if (height !== lastHeight) {
-          lastHeight = height;
-          pinWrap.style.height = height;
-        }
-      };
-      setHeight();
-
-      const ro = new ResizeObserver(setHeight);
-      ro.observe(section);
-      ro.observe(wrap);
-
-      gsap.to(track, {
-        x: () => -scrollAmount(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: pinWrap,
-          start: "top top",
-          end: () => "+=" + scrollAmount(),
-          scrub: 1,
-          invalidateOnRefresh: true,
-          snap: {
-            snapTo: 1 / maxIndex,
-            duration: { min: 0.15, max: 0.45 },
-            delay: 0.05,
-            ease: "power2.inOut",
-          },
-        },
-      });
-
-      return () => {
-        wrap.classList.remove("is-hscroll");
-        pinWrap.classList.remove("is-hscroll");
-        pinWrap.style.height = "";
-        track.style.paddingLeft = "";
-        track.style.paddingRight = "";
-        ro.disconnect();
-      };
-    });
-
-    return () => mm.revert();
-  }, [reduce, locale]);
 
   const all = getLocalizedProjects(items)
     .filter((project) => project.showOnHome)
     .map((project, index) => ({ ...project, index }));
 
   return (
-    <div className="projects-pin" ref={pinWrapRef}>
+    <div className="projects-pin">
       <section
         id="projects"
         ref={ref}
@@ -401,8 +314,8 @@ function Projects() {
           </h2>
         </div>
 
-        <div className="projects-track-wrap" ref={wrapRef}>
-          <div className="projects-track" ref={trackRef} data-reveal="children">
+        <div className="projects-track-wrap">
+          <div className="projects-track" data-reveal="children">
             {all.map((p) => (
               <ProjectCard
                 key={p.id}

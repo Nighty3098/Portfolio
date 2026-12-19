@@ -6,7 +6,7 @@ Personal portfolio website for S.Artyom (Nighty3098) — software engineer, free
 
 Pixel editorial brutalism: oversized typography, a 1-bit pixel language and an interactive voxel mascot, all in the Tokyo Night palette.
 
-- **Home page** — hero with the voxel character, about, projects (pinned horizontal slider on desktop), contacts, footer.
+- **Home page** — hero with the voxel character, about, projects (2-column grid below 1000px), contacts, footer.
 - **Voxel hero** — the character is built procedurally from voxels: it follows the pointer, blinks, waves, tilts into a dizzy spin with orbiting stars on rapid clicks, and flies away while scrolling. The scene reacts to the dark/light theme.
 - **Projects** — every project opens a detail modal with an image carousel, GitHub stars and source / demo links. `/all-projects` adds category filters and a dense grid with wide feature cards.
 - **Dynamic island header** — a pill that expands into the full menu (sections, resume, socials, language, theme).

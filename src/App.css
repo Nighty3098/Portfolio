@@ -846,6 +846,22 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   cursor: grabbing;
 }
 
+@media (min-width: 1000px) {
+  /* Fixed to the viewport, anchored to the bottom-right corner: the finale
+     only shrinks the box, so the character docks into the corner and stays
+     there while the page scrolls. */
+  .voxel-hero {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: calc(100svh - var(--header-h) - var(--sp-m));
+    min-height: 0;
+    margin: 0;
+    flex: none;
+  }
+}
+
 .voxel-hero canvas {
   position: absolute;
   inset: 0;
@@ -888,45 +904,92 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 5%,
-    #000 95%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 5%,
-    #000 95%,
-    transparent 100%
-  );
+  perspective: 2000px;
+  perspective-origin: 50% 50%;
+}
+
+/* Push the prism back by its radius so the axis stays at the rotation
+   origin while the front face lands in the screen plane (z = 0). Without
+   this the front card sits closer to the camera than everything else and
+   the perspective blows it up past the panel. */
+/* Push the prism back by its radius so the axis stays at the rotation
+   origin while the front face lands in the screen plane (z = 0). Without
+   this the front card sits closer to the camera than everything else and
+   the perspective blows it up past the panel. --dolly recedes the whole
+   prism a touch mid-flip so the turn has some breathing room. */
+.hero-projects-stage {
+  height: 100%;
+  transform: translateZ(calc(var(--face-radius, 0px) * -1 - var(--dolly, 0px)));
+  transform-style: preserve-3d;
 }
 
 .hero-projects-track {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
   height: 100%;
-  display: flex;
-  flex-direction: column;
+  transform-style: preserve-3d;
   will-change: transform;
 }
 
+/* When a face is squared up, flatten the prism for that instant. The eye
+   sees the same frame (the other faces are edge-on or facing away), but the
+   card is rendered as plain 2D, which keeps the caption text crisp instead
+   of being rasterized as a 3D texture. */
+.hero-projects.is-resting .hero-projects-stage,
+.hero-projects.is-resting .hero-project {
+  transform: none;
+}
+
+.hero-projects.is-resting .hero-projects-track {
+  transform: none !important;
+  transform-style: flat;
+  will-change: auto;
+}
+
+.hero-projects.is-resting .hero-project {
+  visibility: hidden;
+}
+
+.hero-projects.is-resting .hero-project.is-front {
+  visibility: visible;
+}
+
+/* Every project is a face of the prism: the face is pushed out by the
+   prism radius and turned by --face-angle. The track rotation (GSAP) flips
+   the prism card by card. */
 .hero-project {
-  flex: 0 0 100%;
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
-  min-height: 0;
+  pointer-events: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateX(calc(var(--face-angle, 90deg) * var(--i, 0) * -1))
+    translateZ(var(--face-radius, 0px));
 }
 
 .hero-project .project-card {
+  position: relative;
   width: 100%;
   height: auto;
   cursor: default;
   background: transparent;
+}
+
+/* The face darkens as it turns away from the viewer, so the prism reads as
+   a solid object being flipped rather than flat cards swapping places. */
+.hero-project .project-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: var(--radius);
+  background: var(--bg);
+  opacity: calc(var(--shade, 0) * 0.55);
+  pointer-events: none;
 }
 
 .hero-project .project-card-media {
@@ -935,22 +998,44 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   aspect-ratio: auto;
   border-radius: var(--radius);
   overflow: hidden;
+  display: flex;
+  justify-content: flex-start;
+  /* Depth of field on the image only, so the caption always stays sharp. */
+  filter: blur(calc(var(--shade, 0) * 3px))
+    saturate(calc(1 - var(--shade, 0) * 0.35));
+  transform: scale(calc(1 - var(--shade, 0) * 0.04));
 }
 
 .hero-project .project-card-media img {
   width: 100%;
   height: auto;
+  max-height: calc(100svh - var(--header-h) - var(--sp-xl) * 2 - 180px);
   object-fit: contain;
+  object-position: left center;
 }
 
 .hero-project .project-card-body {
   flex: 0 0 auto;
   justify-content: flex-start;
+  opacity: calc(1 - var(--shade, 0) * 0.85);
 }
 
 .hero-projects-link {
   align-self: flex-start;
   margin-top: auto;
+}
+
+/* The 3D project prism is a desktop stage: below 1000px the dedicated
+   Projects section (2-column grid) takes over instead. */
+@media (max-width: 999px) {
+  .hero-projects {
+    display: none;
+  }
+
+  /* In the mobile project cards only the project name is shown. */
+  .project-row-arrow {
+    display: none;
+  }
 }
 
 @media (max-width: 860px) {
@@ -1275,14 +1360,12 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   width: 100%;
 }
 
-.projects-pin.is-hscroll .projects-section {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  min-height: 0;
-  max-width: none;
-  padding: calc(var(--header-h) + var(--sp-m)) 0 var(--sp-l);
-  justify-content: flex-start;
+/* On desktop the hero already showcases the projects, so the dedicated
+   section is only for narrow screens (where the hero gallery is hidden). */
+@media (min-width: 1000px) {
+  .projects-pin {
+    display: none;
+  }
 }
 
 .projects-section {
@@ -1302,42 +1385,19 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   overflow: hidden;
 }
 
-.projects-track-wrap.is-hscroll {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
 .projects-track {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--sp-l);
 }
 
-.projects-track-wrap.is-hscroll .projects-track {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  width: max-content;
-  height: 100%;
-}
-
-.projects-track-wrap.is-hscroll .project-row {
-  height: min(100%, 800px);
-  width: auto;
-  aspect-ratio: 16 / 10;
-  flex: 0 0 auto;
-}
-
-.projects-track-wrap.is-hscroll .project-row-media {
-  height: 100%;
-  min-height: 0;
-  aspect-ratio: auto;
-}
-
 .project-row {
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   width: 100%;
+  height: 100%;
   border: none;
   overflow: hidden;
   border-radius: var(--radius);
@@ -1433,6 +1493,14 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   line-height: 1;
   color: var(--fg);
   opacity: 0.5;
+}
+
+.project-row-cap .description {
+  display: -webkit-box;
+  -webkit-line-clamp: 10;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .project-row-name {
@@ -1531,16 +1599,6 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   margin-top: var(--sp-l);
   display: flex;
   justify-content: center;
-}
-
-.projects-pin.is-hscroll .section-head {
-  margin-bottom: var(--sp-m);
-  padding-inline: var(--hero-pad);
-}
-
-.projects-pin.is-hscroll .projects-more {
-  margin-top: var(--sp-m);
-  padding-inline: var(--hero-pad);
 }
 
 /* ========= ALL PROJECTS PAGE / GRID ========= */
@@ -1674,7 +1732,7 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 
 .project-card-brief {
   margin: var(--sp-s) 0 0;
-  font-family: var(--font-prose);
+  font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.55;
   color: var(--fg-2);
@@ -1685,7 +1743,14 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   flex-wrap: wrap;
   gap: var(--sp-s);
   justify-content: center;
+  width: 100%;
+  max-width: 600px;
+  margin-inline: auto;
   padding-bottom: var(--sp-xl);
+}
+
+.category-btn {
+  width: auto;
 }
 
 .category-btn.active {
@@ -2357,7 +2422,7 @@ button {
   }
 
   .projects-track {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--sp-m);
   }
 

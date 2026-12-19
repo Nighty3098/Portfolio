@@ -1,4 +1,4 @@
-import { useRef, useLayoutEffect } from "react";
+import { useEffect, useRef, useLayoutEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { useTranslate } from "../context/I18nContext";
@@ -21,7 +21,22 @@ const splitLetters = (word: string) =>
 function Hero() {
   const { t, locale } = useTranslate();
   const heroRef = useRef<HTMLElement>(null);
+  const voxelRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  // Desktop docks the voxel host to the viewport corner; the state lives
+  // here so the hero's effects can re-read the ref after the portal moves.
+  const [docked, setDocked] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(min-width: 1000px)").matches,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1000px)");
+    const onChange = () => setDocked(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const scrollToProjects = () => {
     const el = document.getElementById("projects");
@@ -45,7 +60,7 @@ function Hero() {
     );
     const sub = hero.querySelector<HTMLElement>(".hero-sub");
     const cta = hero.querySelector<HTMLElement>(".hero-cta");
-    const canvas = hero.querySelector<HTMLElement>(".voxel-hero");
+    const canvas = voxelRef.current;
     const parts = [sub, cta, canvas].filter((el): el is HTMLElement => !!el);
 
     if (reduce) {
@@ -115,48 +130,140 @@ function Hero() {
 
     const mm = gsap.matchMedia();
 
-    mm.add("(min-width: 861px)", () => {
+    mm.add("(min-width: 1000px)", () => {
       const copy = hero.querySelector<HTMLElement>(".hero-copy");
       const title = hero.querySelector<HTMLElement>(".hero-title");
-      const canvas = hero.querySelector<HTMLElement>(".voxel-hero");
+      const canvas = voxelRef.current;
       const panel = hero.querySelector<HTMLElement>(".hero-projects");
       const viewport = hero.querySelector<HTMLElement>(".hero-projects-viewport");
       const track = hero.querySelector<HTMLElement>(".hero-projects-track");
       if (!canvas || !panel || !viewport || !track) return;
 
-      // The track scrolls card by card; the snap points follow the same slots.
+      // Every project is a face of a prism; the snap points follow the faces.
       const cards = Array.from(track.children) as HTMLElement[];
 
-      const TRACK_START = 0.25;
-      const TRACK_END = 0.95;
+      const TRACK_START = 0.28;
+      // The flip must finish before the finale starts, otherwise the last
+      // project fades out before it ever becomes the front face.
+      const TRACK_END = 0.8;
+
+      // Finale geometry: the character shrinks into a corner badge whose
+      // size adapts to the screen (100-200px).
+      const cornerSize = () =>
+        Math.max(100, Math.min(200, window.innerWidth * 0.1));
+      const viewportWidth = () => document.documentElement.clientWidth;
+      const viewportHeight = () => window.innerHeight;
+      const heroPadTop = () =>
+        parseFloat(getComputedStyle(hero).paddingTop) || 0;
+
+      // Radius of the prism that wraps the cards, so the box never cuts
+      // through them. Recomputed when the cards resize (image loading,
+      // panel width, viewport height).
+      const setPrism = () => {
+        const faces = Math.max(1, cards.length);
+        const angle = faces > 1 ? 360 / faces : 0;
+        const cardHeight = Math.max(
+          1,
+          ...cards.map(
+            (card) =>
+              card.querySelector<HTMLElement>(".project-card")?.offsetHeight ??
+              0,
+          ),
+        );
+        const half = cardHeight / 2;
+        const radius =
+          faces > 2 ? half / Math.tan(Math.PI / faces) : 0;
+        track.style.setProperty("--face-angle", `${angle}deg`);
+        viewport.style.setProperty(
+          "--face-radius",
+          `${Math.max(half, radius)}px`,
+        );
+      };
+
+      setPrism();
+      const prismObserver = new ResizeObserver(setPrism);
+      prismObserver.observe(viewport);
+      for (const card of cards) {
+        const inner = card.querySelector<HTMLElement>(".project-card");
+        if (inner) prismObserver.observe(inner);
+      }
+
+      // Lighting follows the real rotation of the track, not the raw scroll
+      // progress. It runs on the ticker because the scrub keeps easing after
+      // the last scroll event; otherwise the shade would stay stuck at a
+      // non-zero value and keep the settled card blurred.
+      const faces = Math.max(1, cards.length);
+      const step = 360 / faces;
+      const shades: string[] = [];
+      let isResting = false;
+      let frontFace = -1;
+
+      const syncFaces = () => {
+        const rotation = Number(gsap.getProperty(track, "rotationX")) || 0;
+        for (let i = 0; i < cards.length; i += 1) {
+          const raw = (((rotation - i * step) % 360) + 360) % 360;
+          const angle = raw > 180 ? raw - 360 : raw;
+          const shade = Math.min(1, Math.abs(angle) / 90).toFixed(3);
+          if (shade !== shades[i]) {
+            shades[i] = shade;
+            cards[i].style.setProperty("--shade", shade);
+          }
+        }
+        // Camera dolly: pull back slightly between faces, settle at rest.
+        const facePos = rotation / step;
+        const nearest = Math.round(facePos);
+        const between = Math.abs(facePos - nearest);
+        viewport.style.setProperty(
+          "--dolly",
+          `${(between * 2 * 60).toFixed(1)}px`,
+        );
+        // A face is squared up: flatten the prism so the caption is drawn
+        // as plain 2D text instead of a rasterized 3D layer.
+        const resting = between < 0.002;
+        if (resting !== isResting) {
+          isResting = resting;
+          panel.classList.toggle("is-resting", resting);
+        }
+        if (resting) {
+          const front = Math.max(0, Math.min(cards.length - 1, nearest));
+          if (front !== frontFace) {
+            frontFace = front;
+            cards.forEach((card, i) =>
+              card.classList.toggle("is-front", i === front),
+            );
+          }
+        }
+      };
+
+      gsap.ticker.add(syncFaces);
+      syncFaces();
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: hero,
           start: "top top",
-          end: () => "+=" + window.innerHeight * 3,
+          end: () => "+=" + window.innerHeight * 1.5,
           pin: true,
           // The page is a flex column, where ScrollTrigger disables the
           // default padding spacing; margin keeps the pin space reserved.
           pinSpacing: "margin",
-          scrub: 0.6,
+          // A longer scrub gives the flip weight instead of tracking the
+          // wheel 1:1.
+          scrub: 0.8,
           invalidateOnRefresh: true,
           snap: {
             snapTo: (value: number) => {
               const duration = tl.duration() || 1;
               const time = value * duration;
-              const vh = viewport.clientHeight;
-              const total = Math.max(1, track.scrollHeight - vh);
-              const trackTop = track.getBoundingClientRect().top;
+              // No snapping during the arrival: otherwise a tiny scroll
+              // yanks the page straight to the first face.
+              if (time < TRACK_START) return value;
+              const faces = Math.max(1, cards.length);
               const points = [0, TRACK_START, TRACK_END, duration];
-              for (const card of cards) {
-                const top = card.getBoundingClientRect().top - trackTop;
-                const target = Math.min(
-                  total,
-                  Math.max(0, top - (vh - card.offsetHeight) / 2),
-                );
+              for (let i = 0; i < faces; i += 1) {
                 points.push(
-                  TRACK_START + (TRACK_END - TRACK_START) * (target / total),
+                  TRACK_START +
+                    ((TRACK_END - TRACK_START) * i) / Math.max(1, faces - 1),
                 );
               }
               const nearest = points.reduce((a, b) =>
@@ -164,7 +271,7 @@ function Hero() {
               );
               return nearest / duration;
             },
-            duration: { min: 0.15, max: 0.4 },
+            duration: { min: 0.35, max: 0.8 },
             delay: 0.05,
             ease: "power2.inOut",
           },
@@ -183,45 +290,61 @@ function Hero() {
       )
         .fromTo(
           panel,
-          { opacity: 0, y: 140 },
-          { opacity: 1, y: 0, duration: 0.08, ease: "power2.out" },
-          0.15,
+          { opacity: 0, y: 100 },
+          { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" },
+          0.12,
         )
         .fromTo(
           track,
-          { y: 0 },
+          { rotateX: 0 },
           {
-            y: () => Math.min(0, viewport.clientHeight - track.scrollHeight),
+            rotateX: () =>
+              (Math.max(1, cards.length) - 1) *
+              (360 / Math.max(1, cards.length)),
             duration: TRACK_END - TRACK_START,
             ease: "none",
           },
           TRACK_START,
         )
-        // Finale: the cards finish their run while the panel and the model
-        // leave together, then the pin releases into about.
+        // Finale: the last card has had its moment, the panel leaves and the
+        // character shrinks into the bottom-right corner instead of flying
+        // off-screen. Scrolling back plays the whole thing in reverse.
         .to(
           panel,
-          { y: -140, opacity: 0, duration: 0.14, ease: "power1.in" },
-          0.86,
+          { y: -140, opacity: 0, duration: 0.05, ease: "power1.inOut" },
+          0.83,
         )
-        .to(
+        .fromTo(
           canvas,
           {
-            x: () => canvas.offsetWidth,
+            width: viewportWidth,
+            height: () => viewportHeight() - heroPadTop(),
+          },
+          {
+            width: cornerSize,
+            height: cornerSize,
             duration: 0.14,
-            ease: "power2.in",
+            ease: "sine.inOut",
           },
           0.86,
         );
 
+      syncFaces();
+
       return () => {
+        prismObserver.disconnect();
+        gsap.ticker.remove(syncFaces);
+        track.style.removeProperty("--face-angle");
+        viewport.style.removeProperty("--face-radius");
+        viewport.style.removeProperty("--dolly");
+        for (const card of cards) card.style.removeProperty("--shade");
         hero.classList.remove("is-locked");
         delete (window as unknown as { __heroProgress?: number }).__heroProgress;
       };
     });
 
     return () => mm.revert();
-  }, [reduce]);
+  }, [reduce, docked]);
 
   return (
     <section ref={heroRef} className="hero" aria-label="Nighty3098">
@@ -242,7 +365,7 @@ function Hero() {
         </span>
       </h1>
 
-      <VoxelHero />
+      <VoxelHero hostRef={voxelRef} heroRef={heroRef} docked={docked} />
 
       <HeroProjects />
 

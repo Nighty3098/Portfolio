@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import * as THREE from "three";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { buildModel, buildCup, key, PIVOT, ARM_PIVOT, ELBOW_PIVOT, LEG_PIVOT, KNEE_PIVOT, type Voxel } from "./voxelModel";
@@ -9,8 +10,15 @@ const hash = (x: number, y: number, z: number) => {
   return n - Math.floor(n);
 };
 
-export default function VoxelHero() {
-  const hostRef = useRef<HTMLDivElement>(null);
+export default function VoxelHero({
+  hostRef,
+  heroRef,
+  docked,
+}: {
+  hostRef: React.RefObject<HTMLDivElement | null>;
+  heroRef: React.RefObject<HTMLElement | null>;
+  docked: boolean;
+}) {
   const forceFallback =
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).has("no3d");
@@ -21,6 +29,7 @@ export default function VoxelHero() {
   useEffect(() => {
     const host = hostRef.current;
     if (!host || forceFallback) return;
+    const heroEl = heroRef.current;
 
     // ── Renderer / scene ───────────────────────────────────────
     let renderer: THREE.WebGLRenderer;
@@ -269,19 +278,31 @@ export default function VoxelHero() {
     const LOCKED_YAW = 0.25 - 0.45;
     const yawCos = Math.cos(LOCKED_YAW);
     const yawSin = Math.sin(LOCKED_YAW);
-    const silhouetteMinX =
-      Math.min(
-        ...Object.values(model)
-          .flat()
-          .map((v) => -0.5 + (0.5 + v.x) * yawCos + v.z * yawSin),
-      ) - 0.5;
+    const silhouetteXs = Object.values(model)
+      .flat()
+      .map((v) => -0.5 + (0.5 + v.x) * yawCos + v.z * yawSin);
+    const silhouetteMinX = Math.min(...silhouetteXs) - 0.5;
+    const silhouetteMaxX = Math.max(...silhouetteXs) + 0.5;
+    // Center of the silhouette in model space, used when the hero has no
+    // project panel beside the character.
+    const silhouetteCenterX = (silhouetteMinX + silhouetteMaxX) / 2;
     const render = () => {
       renderer.render(scene, camera);
     };
+    // The drawing buffer never shrinks: reallocating it on every frame of a
+    // resize animation stutters. The canvas is CSS-sized to the host, so a
+    // larger buffer is simply downscaled, and camera.aspect keeps the
+    // framing correct at any display size.
+    let bufferW = 0;
+    let bufferH = 0;
     const fit = () => {
       const w = host.clientWidth || 1;
       const h = host.clientHeight || 1;
-      renderer.setSize(w, h, false);
+      if (w > bufferW || h > bufferH) {
+        bufferW = Math.max(bufferW, w);
+        bufferH = Math.max(bufferH, h);
+        renderer.setSize(bufferW, bufferH, false);
+      }
       camera.aspect = w / h;
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       // Large screens frame the character 15% smaller; below FHD it shrinks
@@ -290,17 +311,22 @@ export default function VoxelHero() {
       const scale = w < 1920 ? base * 0.9 : base;
       const need = 32 / scale;
       const dist = Math.max(need / 2 / t, need / 2 / (t * camera.aspect));
-      // Keep the character near the right edge of whatever viewport we get.
+      // Keep the character near the right edge on wide screens (the project
+      // panel lives on the left); center it when the panel is hidden or the
+      // host is a small corner badge.
       const halfSpan = (need / 2) * Math.max(camera.aspect, 1);
-      rightShift = halfSpan * 0.58;
+      const wide = window.innerWidth >= 1000;
+      const centerShift = target.x - silhouetteCenterX;
+      const badge = Math.min(1, Math.max(0, (600 - w) / 400));
+      rightShift = wide
+        ? halfSpan * 0.58 + (centerShift - halfSpan * 0.58) * badge
+        : centerShift;
       const pxPerUnit = w / (2 * halfSpan);
       const modelLeftPx = w / 2 + (silhouetteMinX + rightShift - target.x) * pxPerUnit;
-      host
-        .closest<HTMLElement>(".hero")
-        ?.style.setProperty(
-          "--model-left",
-          `${Math.max(0, Math.min(1, modelLeftPx / w)) * 100}%`,
-        );
+      heroEl?.style.setProperty(
+        "--model-left",
+        `${Math.max(0, Math.min(1, modelLeftPx / w)) * 100}%`,
+      );
       camera.position.copy(target).addScaledVector(viewDir, dist);
       camera.lookAt(target);
       camera.updateProjectionMatrix();
@@ -482,15 +508,24 @@ export default function VoxelHero() {
       }
       scrollCur += (scrollTarget - scrollCur) * Math.min(1, 8 * dt);
       const q = scrollCur * scrollCur * (3 - 2 * scrollCur);
-      const align = Math.min(1, q / 0.05);
+      // Spread the staging move (turn, slide, look at the cards) over more
+      // scroll so the arrival does not feel snappy.
+      const align = Math.min(1, q / 0.12);
+
+      // Once the character has shrunk into the corner badge it is a small
+      // widget again, so it goes back to following the cursor. Works both
+      // directions because it is derived from the live host size.
+      const badge = host.clientWidth < 320;
+      const look = badge ? 0 : align;
 
       if (!dragging) spinVel *= Math.max(0, 1 - 3 * dt);
       spin += spinVel * dt;
 
       root.rotation.y =
         0.25 - align * 0.45 + (1 - align) * (spin + cur.x * 0.3);
-      headG.rotation.y = cur.x * 0.5;
-      headG.rotation.x = cur.y * 0.28;
+      // Look left at the project cards once the sequence starts.
+      headG.rotation.y = cur.x * 0.5 * (1 - look) - 0.45 * look;
+      headG.rotation.x = cur.y * 0.28 * (1 - look) - 0.06 * look;
       headG.rotation.z = 0;
       headG.position.y = PIVOT.y + Math.sin(t * 2.2) * 0.12;
 
@@ -514,8 +549,8 @@ export default function VoxelHero() {
       armLG.rotation.z = 0;
       elbowG.rotation.x = -1.0 * Math.min(1, cupP / 0.6);
 
-      pupils.mesh.position.x = -PIVOT.x + cur.x * 0.45;
-      pupils.mesh.position.y = -PIVOT.y - cur.y * 0.45;
+      pupils.mesh.position.x = -PIVOT.x + (cur.x * (1 - look) - 0.8 * look) * 0.45;
+      pupils.mesh.position.y = -PIVOT.y - cur.y * (1 - look) * 0.45;
 
       // Blink: hide the eye voxels for a couple of frames; the skin behind
       // them reads as closed eyelids.
@@ -561,6 +596,14 @@ export default function VoxelHero() {
       } else {
         stars.forEach((s) => (s.visible = false));
       }
+
+      // Mirror the hero lock so the fullscreen canvas does not swallow
+      // pointer events while the sequence is pinned (the host lives outside
+      // the hero on desktop).
+      host.classList.toggle(
+        "is-locked",
+        !!heroEl?.classList.contains("is-locked"),
+      );
 
       // Full rate while something is happening; half rate for the calm idle
       // sway (blink, breathe, glow), which stays smooth to the eye.
@@ -641,7 +684,11 @@ export default function VoxelHero() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [reduce, forceFallback]);
+  }, [reduce, forceFallback, docked, heroRef, hostRef]);
 
-  return <div ref={hostRef} className="voxel-hero" aria-hidden="true" />;
+  const host = <div ref={hostRef} className="voxel-hero" aria-hidden="true" />;
+  // On desktop the host is portaled to <body>: the pinned hero gets a GSAP
+  // transform, and any transformed ancestor would turn position: fixed into
+  // "fixed inside the hero", making the character scroll away with the page.
+  return docked ? createPortal(host, document.body) : host;
 }
