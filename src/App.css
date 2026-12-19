@@ -862,10 +862,12 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   bottom: var(--sp-xl);
   left: var(--hero-pad);
   z-index: 4;
+  /* Grow with the viewport: the preferred width already stops short of the
+     3D model, so the cap only needs to match the site's content width. */
   width: clamp(
     260px,
     calc(var(--model-left, 58%) - var(--hero-pad) - var(--sp-l)),
-    900px
+    var(--max-w)
   );
   display: flex;
   flex-direction: column;
@@ -890,15 +892,15 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 12%,
-    #000 88%,
+    #000 5%,
+    #000 95%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0%,
-    #000 12%,
-    #000 88%,
+    #000 5%,
+    #000 95%,
     transparent 100%
   );
 }
