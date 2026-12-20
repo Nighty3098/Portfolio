@@ -139,14 +139,16 @@ function ProjectCard({
           </div>
           <div className="project-card-body">
             <h3 className="project-card-title">
-              <span className="project-title-text">{title}</span>
-              <br />
               {stars !== null && stars > 0 && (
-                <span className="project-stars" aria-label={`${stars} stars`}>
-                  <PixelStarIcon className="project-star-icon" />
-                  <span className="project-star-count">{stars}</span>
-                </span>
+                <>
+                  <span className="project-stars" aria-label={`${stars} stars`}>
+                    <PixelStarIcon className="project-star-icon" />
+                    <span className="project-star-count">{stars}</span>
+                  </span>
+                  <br />
+                </>
               )}
+              <span className="project-title-text">{title}</span>
             </h3>
             <p className="project-card-brief">{brief}</p>
           </div>
@@ -188,13 +190,13 @@ function ProjectCard({
         </div>
         <div className="project-row-cap">
           <h3 className="project-row-name">
-            <span className="project-title-text">{title}</span>
             {stars !== null && stars > 0 && (
               <span className="project-stars" aria-label={`${stars} stars`}>
                 <PixelStarIcon className="project-star-icon" />
                 <span className="project-star-count">{stars}</span>
               </span>
             )}
+            <span className="project-title-text">{title}</span>
           </h3>
           <span className="project-row-arrow" aria-hidden="true">
             <FontAwesomeIcon icon={faArrowRight} />

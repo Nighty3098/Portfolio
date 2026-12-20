@@ -25,7 +25,7 @@ function About() {
             <h1 className="about-lead" data-reveal="fade-up">
               {t("about.p1")}
               <img
-                src="me_2.webp"
+                src="me.webp"
                 alt=""
                 className="title-img about-title-img"
                 style={{ ["--tilt" as string]: tilt } as CSSProperties}

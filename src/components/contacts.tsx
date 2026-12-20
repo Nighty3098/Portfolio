@@ -69,7 +69,7 @@ function MyContacts() {
           aria-label={`${t("contacts.copy")}: ${EMAIL}`}
         >
           <span className="contacts-email">
-            <span className="contacts-email-part">{EMAIL_USER}</span>
+            <span className="contacts-email-part">{EMAIL_USER}@gmail.com</span>
           </span>
         </button>
         <div

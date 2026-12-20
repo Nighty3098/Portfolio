@@ -1150,7 +1150,7 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   align-items: center;
   /* Top-aligned: after the hero the content should be right there instead
      of half a screen down. */
-  justify-content: flex-start;
+  justify-content: center;
 }
 
 .about-layout {
@@ -1559,7 +1559,15 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 }
 
 .project-row-name .project-stars {
-  margin-left: 0.45em;
+  display: flex;
+  width: 100%;
+  margin-left: 0;
+  margin-bottom: 0.25em;
+}
+
+.project-card-title .project-stars {
+  display: inline-flex;
+  margin-bottom: 0.2em;
 }
 
 .project-row-arrow {
@@ -1771,15 +1779,12 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 }
 
 .contacts-email-wrap {
-  width: 100%;
-  max-width: 100%;
-  padding: var(--sp-l) 0;
+  padding: var(--sp-m) 0;
 }
 
 .contacts-email-link {
   display: block;
   width: 100%;
-  max-width: 720px;
   margin: 0 auto;
   border: none;
   background: none;
@@ -1787,7 +1792,7 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   cursor: pointer;
   border: 2px solid var(--fg);
   border-radius: var(--radius);
-  padding: var(--sp-l);
+  padding: var(--sp-m);
   overflow: hidden;
 }
 
@@ -1795,7 +1800,7 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   display: block;
   max-width: 100%;
   font-family: var(--font-display);
-  font-size: clamp(1.4rem, 5vw, 2.6rem);
+  font-size: clamp(1.4rem, 4vw, 2rem);
   line-height: 1.1;
   letter-spacing: 0.015em;
   color: var(--fg);
@@ -2322,6 +2327,7 @@ button {
   .about-layout {
     display: flex;
     flex-direction: column;
+    justify-content: center;
     gap: var(--sp-l);
     padding-block: 0;
   }
@@ -2369,14 +2375,14 @@ button {
   }
 
   .about-copy .about-text {
-    align-self: center;
-    text-align: center;
+    align-self: flex-start;
+    text-align: left;
   }
 
   .about-buttons {
-    justify-content: center;
-    align-self: center;
-    text-align: center;
+    justify-content: flex-start;
+    align-self: flex-start;
+    text-align: left;
   }
 
   .about-more p {
@@ -2417,7 +2423,7 @@ button {
   }
 
   .projects-track {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
     gap: var(--sp-m);
   }
 
