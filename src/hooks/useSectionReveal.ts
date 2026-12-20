@@ -151,7 +151,10 @@ function initElement(el: HTMLElement): ScrollAnimation | null {
     scrollTrigger: {
       trigger: el,
       start: el.getAttribute('data-reveal-start') || 'top 85%',
-      toggleActions: 'play reverse play reverse',
+      // One-way: once the text has been revealed it never hides again,
+      // so fast scrolling cannot leave it stuck in the reversed state.
+      toggleActions: 'play none none none',
+      once: true,
     },
   });
 
