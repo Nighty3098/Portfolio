@@ -1330,23 +1330,112 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   transform: scale(1.08) rotate(-4deg);
 }
 
-.about-buttons {
+.about-actions {
   display: flex;
-  width: fit-content;
-  height: auto;
-  flex-direction: row;
   flex-wrap: wrap;
-  align-items: center;
-  align-content: center;
   justify-content: center;
-  align-self: center;
-  text-align: center;
   gap: var(--sp-s);
-  margin-top: 0;
+  width: 100%;
+}
+
+.about-buttons {
+  display: contents;
+}
+
+.about-text--sub,
+.about-portrait {
+  display: none;
 }
 
 .about-buttons .btn {
   width: fit-content;
+}
+
+/* Desktop: three columns - intro + actions, portrait, details + actions. */
+@media (min-width: 1101px) {
+  .about-tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      "lead portrait study"
+      "sub portrait stack"
+      "actionsL portrait actionsR";
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    column-gap: clamp(24px, 4vw, 64px);
+    row-gap: var(--sp-l);
+    text-align: left;
+  }
+
+  .about-lead {
+    grid-area: lead;
+    justify-content: flex-start;
+    text-align: left;
+    font-size: clamp(2.6rem, 6vw, 5rem);
+  }
+
+  .about-title-img {
+    display: none;
+  }
+
+  .about-text--sub {
+    grid-area: sub;
+    display: block;
+  }
+
+  .about-portrait {
+    grid-area: portrait;
+    display: block;
+    justify-self: center;
+    align-self: center;
+    width: clamp(200px, 24vw, 340px);
+    aspect-ratio: 1741 / 2825;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--bg-2);
+  }
+
+  .about-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+
+  .about-text--study {
+    grid-area: study;
+  }
+
+  .about-text--stack {
+    grid-area: stack;
+  }
+
+  .about-actions {
+    display: contents;
+  }
+
+  .about-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-s);
+    justify-content: flex-start;
+  }
+
+  .about-buttons--primary {
+    grid-area: actionsL;
+    align-self: end;
+  }
+
+  .about-buttons--secondary {
+    grid-area: actionsR;
+    align-self: end;
+  }
+
+  .about-copy .about-text {
+    text-align: left;
+    align-self: start;
+    max-width: none;
+  }
 }
 
 /* ========= PROJECTS (home, full-width rows) ========= */
