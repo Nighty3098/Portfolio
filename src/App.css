@@ -1996,34 +1996,31 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
   width: 100%;
 }
 
-.footer-action {
-  width: fit-content;
+.footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-m);
+}
+
+.footer-action,
+.footer-bottom {
   font-family: var(--font-head);
   font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
   text-transform: uppercase;
   color: var(--fg-2);
+}
+
+.footer-action {
+  width: auto;
   transition: color 0.25s ease;
 }
 
 .footer-action:hover {
   color: var(--fg);
-}
-
-.footer-download {
-  align-self: center;
-}
-
-.footer a,
-button {
-  font-family: var(--font-head);
-  text-transform: uppercase;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  font-size: 0.75rem;
-  width: 100%;
-  text-align: center;
 }
 
 .footer-inner {
@@ -2032,22 +2029,17 @@ button {
   margin: 0 auto;
   padding: var(--sp-l) var(--hero-pad) var(--sp-m);
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-m);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-m) var(--sp-l);
 }
 
 .footer-bottom {
-  padding-top: var(--sp-m);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-m);
-  font-family: var(--font-head);
-  font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--fg-2);
+  gap: var(--sp-s) var(--sp-m);
 }
 
 /* ========= MODAL ========= */
@@ -2571,14 +2563,18 @@ button {
   .footer-inner {
     padding: var(--sp-m) var(--hero-pad) var(--sp-s);
     gap: var(--sp-s);
-    align-items: center;
+    justify-content: center;
     text-align: center;
+  }
+
+  .footer-actions {
+    justify-content: center;
   }
 
   .footer-bottom {
     flex-direction: column;
     align-items: center;
-    gap: var(--sp-s);
+    gap: var(--sp-xs);
   }
 
   .modal-content {
