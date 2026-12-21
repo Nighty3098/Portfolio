@@ -52,7 +52,21 @@ const C = {
   glass: 0x16161e,
   cyan: 0x7dcfff,
   green: 0x9ece6a,
+  hatRed: 0xe64553,
+  hatRedDark: 0xa62a38,
+  hatFur: 0xf3efe6,
+  hatFurShade: 0xd8d0c2,
 };
+
+/**
+ * The New Year hat is worn from mid-December (15th) through the end of
+ * January, then the model goes back to its usual hair.
+ */
+export function isNewYearSeason(date = new Date()): boolean {
+  const month = date.getMonth();
+  if (month === 11) return date.getDate() >= 15;
+  return month === 0;
+}
 
 function part() {
   const map = new Map<number, Voxel>();
@@ -146,7 +160,54 @@ function buildHair(h: ReturnType<typeof part>) {
   });
 }
 
-export function buildModel(): Model {
+/**
+ * Red New Year hat: a white fur brim capping the crown, a tapering cone that
+ * droops slightly back, and a pom-pom on the tip. It shares the head's voxel
+ * grid, so it turns and wobbles together with the head.
+ */
+function buildHat(ht: ReturnType<typeof part>) {
+  const cx = -0.5;
+  const cz = -0.3;
+  const RX = 8.4;
+  const RZ = 7.0;
+  const rho = (x: number, z: number, ox = cx, oz = cz) =>
+    ((Math.abs(x - ox) / RX) ** 4 + (Math.abs(z - oz) / RZ) ** 4) ** 0.25;
+
+  // Brim: two solid white rows over the crown.
+  for (let x = -10; x <= 9; x++)
+    for (let z = -8; z <= 7; z++) {
+      const r = rho(x, z);
+      if (r <= 1.08) ht.set(x, 16, z, r > 0.95 ? C.hatFurShade : C.hatFur);
+      if (r <= 0.95) ht.set(x, 17, z, C.hatFur);
+    }
+
+  // Cone: shrinks and drifts back-right as it rises.
+  for (let y = 18; y <= 23; y++) {
+    const t = (y - 17) / 7;
+    const k = 1 - 0.78 * t;
+    const ox = cx + 2.4 * t * t;
+    const oz = cz - 2.0 * t * t;
+    for (let x = -10; x <= 9; x++)
+      for (let z = -9; z <= 7; z++)
+        if (rho(x, z, ox, oz) <= k)
+          ht.set(x, y, z, z < oz ? C.hatRedDark : C.hatRed);
+  }
+
+  // Pom-pom at the tip.
+  const px = Math.round(cx + 2.4);
+  const pz = Math.round(cz - 2.0);
+  for (let y = 23; y <= 24; y++)
+    for (let x = px - 1; x <= px; x++)
+      for (let z = pz - 1; z <= pz; z++) ht.set(x, y, z, C.hatFur);
+}
+
+const merge = (...lists: Voxel[][]): Voxel[] => {
+  const m = new Map<number, Voxel>();
+  for (const list of lists) for (const v of list) m.set(key(v.x, v.y, v.z), v);
+  return Array.from(m.values());
+};
+
+export function buildModel({ hat = isNewYearSeason() }: { hat?: boolean } = {}): Model {
   const b = part();
   const h = part();
   const e = part();
@@ -158,6 +219,8 @@ export function buildModel(): Model {
   const sn = part();
   const l = part();
   const g = part();
+  const ht = part();
+  if (hat) buildHat(ht);
 
   b.box(-3, 0, -3, 2, 1, 2, C.pants);
   lg.sbox(-4, 0, 3, -2, 2, 6, C.pants);
@@ -205,6 +268,9 @@ export function buildModel(): Model {
   }
 
   buildHair(h);
+  // The hat replaces the crown: drop the hair voxels above the brim so none
+  // of them can poke through the cone.
+  if (hat) h.list().forEach((v) => { if (v.y >= 18) h.del(v.x, v.y, v.z); });
 
   h.sbox(-6, 8, 5, -5, 8, 5, C.blush);
   h.box(-1, 8, 5, 0, 8, 5, C.mouth);
@@ -234,7 +300,7 @@ export function buildModel(): Model {
   const lift = (list: Voxel[]) => list.map((v) => ({ ...v, y: v.y + 2 }));
   return {
     body: b.list(),
-    head: lift(h.list()),
+    head: lift(merge(h.list(), ht.list())),
     eyes: lift(e.list()),
     pupils: lift(p.list()),
     arm: a.list(),

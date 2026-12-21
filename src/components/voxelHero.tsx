@@ -19,6 +19,12 @@ export default function VoxelHero({
   const forceFallback =
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).has("no3d");
+  // ?hat=on|off previews the seasonal New Year hat outside its window.
+  const hatParam =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("hat")
+      : null;
+  const hat = hatParam === "on" ? true : hatParam === "off" ? false : undefined;
   const reduce = useReducedMotion();
 
   (window as any).exportVoxelGLB = exportVoxelGLB;
@@ -82,7 +88,7 @@ export default function VoxelHero({
     scene.add(ground);
 
     // ── Model ──────────────────────────────────────────────────
-    const model = buildModel();
+    const model = buildModel({ hat });
     const NEIGHBORS = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 
     const geo = new THREE.BoxGeometry(1, 1, 1);
@@ -685,7 +691,7 @@ export default function VoxelHero({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [reduce, forceFallback, heroRef, hostRef]);
+  }, [reduce, forceFallback, hat, heroRef, hostRef]);
 
   // Portaled to <body> on desktop: the pinned hero receives a GSAP transform,
   // and any transformed ancestor turns position: fixed into "fixed inside the
