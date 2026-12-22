@@ -1998,8 +1998,9 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 
 .footer-actions {
   display: flex;
+  flex-direction: column;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: left;
   gap: var(--sp-m);
 }
 
@@ -2038,7 +2039,10 @@ html[data-motion="reduced"] .about-buttons .btn:hover {
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
+  align-content: center;
+  width: 100%;
   gap: var(--sp-s) var(--sp-m);
 }
 
