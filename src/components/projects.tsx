@@ -163,15 +163,13 @@ const projectsData: { projects: ProjectData[] } = {
     },
     {
       id: 2,
-      showOnHome: false,
+      showOnHome: true,
       categories: ["pentest"],
       images: [
+        "/images/crimson_3.webp",
         "/images/crimson_1.webp",
         "/images/crimson_2.webp",
-        "/images/crimson_3.webp",
         "/images/crimson_4.webp",
-        "/images/crimson_5.webp",
-        "/images/crimson_6.webp",
       ],
       technologies: ["Python", "C"],
       demo: "",
@@ -246,7 +244,7 @@ const projectsData: { projects: ProjectData[] } = {
     },
     {
       id: 16,
-      showOnHome: false,
+      showOnHome: true,
       categories: ["sites"],
       images: ["/images/owl_website.webp"],
       technologies: ["React", "TypeScript", "GSAP"],
